@@ -1,0 +1,22 @@
+---
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+
+interface Props {
+	href: string;
+	title: string;
+	/** The project's featured_image field. */
+	image?: unknown;
+	meta?: string;
+}
+const { href, title, image, meta } = Astro.props;
+const media = (image ?? null) as MediaValue | null;
+---
+
+<li class="project-card">
+	<a href={href}>
+		{media && <Image image={media} alt="" sizes="(min-width: 64rem) 20rem, 100vw" />}
+		<h2>{title}</h2>
+		{meta && <p class="project-meta">{meta}</p>}
+	</a>
+</li>

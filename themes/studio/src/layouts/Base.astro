@@ -1,0 +1,36 @@
+---
+// Every layout must render EmDashHead, EmDashBodyStart and EmDashBodyEnd:
+// Hyphio's analytics, search engine verification tags and cookie banner come through them.
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import { currentLang, intlLocale } from "../i18n"; // src/i18n.ts comes from the base template
+import SiteHeader from "../components/shared/SiteHeader.astro";
+import SiteFooter from "../components/shared/SiteFooter.astro";
+import "../styles/shared/base.css";
+import "../styles/theme.css";
+
+interface Props {
+	title: string;
+}
+const { title } = Astro.props;
+const lang = currentLang(Astro);
+const pageCtx = createPublicPageContext({ Astro, kind: "custom", title, pageTitle: title });
+---
+
+<!doctype html>
+<html lang={intlLocale(lang)}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{title}</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<EmDashHead page={pageCtx} />
+	</head>
+	<body>
+		<EmDashBodyStart page={pageCtx} />
+		<SiteHeader />
+		<main class="wrap"><slot /></main>
+		<SiteFooter />
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>

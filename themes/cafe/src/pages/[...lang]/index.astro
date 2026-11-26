@@ -1,0 +1,31 @@
+---
+// Home: the latest posts. [...lang] is empty for the site's main language and "vi", "fr"... for the others.
+import { getEmDashCollection, getSiteSettings } from "emdash";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import { langFromParam, localePath } from "../../i18n";
+
+const lang = langFromParam(Astro.params.lang);
+if (!lang) return Astro.rewrite("/404");
+
+const [{ entries: posts, cacheHint }, settings] = await Promise.all([
+	getEmDashCollection("posts", { locale: lang, orderBy: { published_at: "desc" }, limit: 20 }),
+	getSiteSettings(),
+]);
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base title={settings.title ?? "Home"}>
+	<h1>{settings.title}</h1>
+	<ul class="post-list">
+		{
+			posts.map((p) => (
+				<PostCard
+					href={localePath(lang, `/posts/${p.data.slug ?? p.id}`)}
+					title={String(p.data.title ?? p.id)}
+					excerpt={p.data.excerpt ? String(p.data.excerpt) : undefined}
+				/>
+			))
+		}
+	</ul>
+</Base>

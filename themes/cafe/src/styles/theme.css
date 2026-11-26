@@ -1,0 +1,29 @@
+/* Cafe: warm colours, serif headings. */
+:root {
+	--paper: #fffaf3;
+	--ink: #2b1d14;
+	--muted: #7c6a5c;
+	--accent: #9a3412;
+	--width: 44rem;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: #1c1410;
+		--ink: #f5ebe0;
+		--muted: #b8a698;
+		--accent: #fdba74;
+	}
+}
+h1,
+h2 {
+	font-family: Georgia, "Times New Roman", serif;
+}
+.post-list {
+	list-style: none;
+	padding: 0;
+	display: grid;
+	gap: 1.5rem;
+}
+.post-card h2 {
+	margin: 0 0 0.25rem;
+}

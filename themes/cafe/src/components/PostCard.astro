@@ -1,0 +1,13 @@
+---
+interface Props {
+	href: string;
+	title: string;
+	excerpt?: string;
+}
+const { href, title, excerpt } = Astro.props;
+---
+
+<li class="post-card">
+	<h2><a href={href}>{title}</a></h2>
+	{excerpt && <p>{excerpt}</p>}
+</li>

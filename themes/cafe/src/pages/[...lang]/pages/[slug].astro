@@ -1,0 +1,22 @@
+---
+// A page, at /pages/<slug>.
+import { decodeSlug, getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../../../layouts/Base.astro";
+import { langFromParam } from "../../../i18n";
+
+const lang = langFromParam(Astro.params.lang);
+const slug = decodeSlug(Astro.params.slug);
+if (!lang || !slug) return Astro.rewrite("/404");
+
+const { entry: page, cacheHint } = await getEmDashEntry("pages", slug, { locale: lang });
+if (!page) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base title={String(page.data.title ?? "")}>
+	<article>
+		<h1>{page.data.title}</h1>
+		<PortableText value={page.data.content} />
+	</article>
+</Base>

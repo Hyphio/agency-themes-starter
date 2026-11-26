@@ -1,0 +1,34 @@
+/* Studio: black and white, wide grid. */
+:root {
+	--paper: #ffffff;
+	--ink: #111827;
+	--muted: #6b7280;
+	--accent: #111827;
+	--width: 64rem;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: #0b0b0c;
+		--ink: #f3f4f6;
+		--muted: #9ca3af;
+		--accent: #f3f4f6;
+	}
+}
+.project-grid {
+	list-style: none;
+	padding: 0;
+	display: grid;
+	gap: 2rem;
+	grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+.project-card a {
+	text-decoration: none;
+	color: inherit;
+}
+.project-card h2 {
+	font-size: 1.125rem;
+	margin: 0.75rem 0 0.25rem;
+}
+.project-meta {
+	color: var(--muted);
+}

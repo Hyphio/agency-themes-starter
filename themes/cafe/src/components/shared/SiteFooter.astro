@@ -1,0 +1,11 @@
+---
+// Shared by every theme (see SiteHeader.astro).
+import { getSiteSettings } from "emdash";
+
+const settings = await getSiteSettings();
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+	<p>© {year} {settings.title}</p>
+</footer>

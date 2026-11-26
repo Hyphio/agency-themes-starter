@@ -1,0 +1,26 @@
+---
+// Shared by every theme. Edit it here in shared/, then run `node scripts/sync-shared.mjs`:
+// the copy in each theme's src/components/shared/ is what Hyphio builds.
+import { getSiteSettings } from "emdash";
+import { currentLang, languageName, localePath, locales, stripLocale } from "../../i18n";
+
+const lang = currentLang(Astro);
+const settings = await getSiteSettings();
+const here = stripLocale(Astro.url.pathname);
+const others = locales().filter((l) => l !== lang);
+---
+
+<header class="site-header">
+	<a class="site-title" href={localePath(lang, "/")}>{settings.title ?? "Home"}</a>
+	{
+		others.length > 0 && (
+			<nav class="site-languages" aria-label="Languages">
+				{others.map((l) => (
+					<a href={localePath(l, here)} hreflang={l} lang={l}>
+						{languageName(l)}
+					</a>
+				))}
+			</nav>
+		)
+	}
+</header>
