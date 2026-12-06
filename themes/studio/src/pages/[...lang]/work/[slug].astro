@@ -1,7 +1,8 @@
 ---
 // A project, at /work/<slug>: the address the portfolio base uses in its sitemap and admin preview.
 import { decodeSlug, getEmDashEntry } from "emdash";
-import { PortableText } from "emdash/ui";
+import type { MediaValue } from "emdash";
+import { Image, PortableText } from "emdash/ui";
 import Base from "../../../layouts/Base.astro";
 import { langFromParam } from "../../../i18n";
 
@@ -12,12 +13,14 @@ if (!lang || !slug) return Astro.rewrite("/404");
 const { entry: project, cacheHint } = await getEmDashEntry("projects", slug, { locale: lang });
 if (!project) return Astro.rewrite("/404");
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const cover = (project.data.featured_image ?? null) as MediaValue | null;
 ---
 
 <Base title={String(project.data.title ?? "")}>
 	<article>
 		<h1>{project.data.title}</h1>
 		{project.data.summary && <p class="project-meta">{project.data.summary}</p>}
+		{cover && <Image image={cover} sizes="(min-width: 64rem) 64rem, 100vw" priority />}
 		<PortableText value={project.data.content} />
 	</article>
 </Base>

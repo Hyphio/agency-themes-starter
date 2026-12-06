@@ -24,6 +24,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 					href={localePath(lang, `/posts/${p.data.slug ?? p.id}`)}
 					title={String(p.data.title ?? p.id)}
 					excerpt={p.data.excerpt ? String(p.data.excerpt) : undefined}
+					image={p.data.featured_image}
 				/>
 			))
 		}

@@ -1,13 +1,26 @@
 ---
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+
 interface Props {
 	href: string;
 	title: string;
 	excerpt?: string;
+	/** The post's featured_image field. */
+	image?: unknown;
 }
-const { href, title, excerpt } = Astro.props;
+const { href, title, excerpt, image } = Astro.props;
+const media = (image ?? null) as MediaValue | null;
 ---
 
 <li class="post-card">
+	{
+		media && (
+			<a href={href} tabindex="-1" aria-hidden="true">
+				<Image image={media} alt="" sizes="(min-width: 44rem) 44rem, 100vw" />
+			</a>
+		)
+	}
 	<h2><a href={href}>{title}</a></h2>
 	{excerpt && <p>{excerpt}</p>}
 </li>

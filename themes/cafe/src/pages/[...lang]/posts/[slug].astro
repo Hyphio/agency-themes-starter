@@ -1,7 +1,8 @@
 ---
 // A post, at /posts/<slug>: the address the blog base uses in its sitemap and admin preview.
 import { decodeSlug, getEmDashEntry } from "emdash";
-import { PortableText } from "emdash/ui";
+import type { MediaValue } from "emdash";
+import { Image, PortableText } from "emdash/ui";
 import Base from "../../../layouts/Base.astro";
 import { langFromParam } from "../../../i18n";
 
@@ -12,11 +13,13 @@ if (!lang || !slug) return Astro.rewrite("/404");
 const { entry: post, cacheHint } = await getEmDashEntry("posts", slug, { locale: lang });
 if (!post) return Astro.rewrite("/404");
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const cover = (post.data.featured_image ?? null) as MediaValue | null;
 ---
 
 <Base title={String(post.data.title ?? "")}>
 	<article>
 		<h1>{post.data.title}</h1>
+		{cover && <Image image={cover} sizes="(min-width: 44rem) 44rem, 100vw" priority />}
 		<PortableText value={post.data.content} />
 	</article>
 </Base>
