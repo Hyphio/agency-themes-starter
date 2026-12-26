@@ -1,37 +1,64 @@
-# Hyphio agency themes
+# Hyphio Starter Theme: the rules
 
-Themes for EmDash sites hosted on [Hyphio](https://hyphio.com). Each folder in `themes/` is one complete theme;
-Hyphio builds one folder at a time and deploys it to the sites the agency picks. Reply in the user's language
-(Vietnamese users: Vietnamese, address them as "bạn"). The people here are often not developers: explain in plain
-words and do the commands yourself.
+This repository is one theme for EmDash sites hosted on [Hyphio](https://hyphio.com). Hyphio builds it and deploys it
+to the sites the agency picks. Claude Code reads these rules through `CLAUDE.md`; other agents read this file.
 
-For any change to a theme, read `.agents/skills/hyphio-theme/SKILL.md` first.
+For any change to the theme, also follow `.agents/skills/hyphio-theme/SKILL.md`.
 
-## Map
+## How to work with the user
 
-- `themes/cafe/`: a blog theme (base `blog`). `themes/studio/`: a portfolio theme (base `portfolio`).
-- `shared/`: header, footer, pagination, words and base CSS. Edit here, then `node scripts/sync-shared.mjs`.
-  Never edit `src/components/shared/` or `src/styles/shared/` inside a theme: the next sync overwrites them.
-- A theme's colours and fonts: its `src/styles/theme.css`.
+- Reply in the user's language (Vietnamese users: Vietnamese, address them as "bạn").
+- They are often not developers: use plain words and run the commands yourself.
+- Ask only what you cannot read in this repository. Do not stop for small choices.
 
-## Before you say a change is done
+## Where things are
 
-```sh
-node scripts/sync-shared.mjs
-node scripts/check-themes.mjs
-```
+| What | Where |
+|---|---|
+| Colours, font, width (Tailwind `@theme`) | `src/styles/theme.css` (start here) |
+| Page frame, `<head>` | `src/layouts/Base.astro` |
+| Header, footer | `src/components/SiteHeader.astro`, `SiteFooter.astro` |
+| Words the theme prints | `src/components/strings.ts` |
+| Pages | `src/pages/[...lang]/` |
+| Base template and packages | `hyphio-theme.json` |
 
-Both must pass. There is no local preview: a theme is seen by applying it to a test site in Hyphio.
+## What Hyphio accepts
+
+- Only `hyphio-theme.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles` and `public` are built.
+- Imports: `astro`, `emdash`, `react`, `react-dom`, `tailwindcss`, `astro:*` basics, and relative files inside `src/`.
+  No other npm package, no `package.json`, no build step: Hyphio supplies them.
+- Pages only read. No form handlers, no POST, no `env`, `process.env`, `caches` or storage.
+- No names starting with `hyphio`, no hidden files in `src/` or `public/`.
+
+## Styling: Tailwind CSS v4
+
+- Utility classes in the `.astro` files; tokens in `@theme` in `src/styles/theme.css` (`bg-paper`, `text-ink`,
+  `text-muted`, `text-brand`, `border-line`, `max-w-page`, and the `tap`, `button`, `field` utilities).
+- No `tailwind.config.js`; `@plugin`, `@config`, `@reference` and `@source` are refused, so no Tailwind plugins.
+- Keep `"base": "multilang"`: Tailwind works on that base only.
+
+## What every change keeps
+
+- `EmDashHead`, `EmDashBodyStart`, `EmDashBodyEnd` and the `generator` meta tag in every layout (analytics,
+  verification tags and the cookie banner come through them).
+- Menus, titles and texts come from EmDash, never written into the theme.
+- Pictures through `Image` from `emdash/ui` with `sizes`.
+- Colours as `light-dark(light, dark)` tokens (no `dark:` classes, no raw palette colours), contrast at least 4.5:1.
+- On a phone: no sideways scrolling, links and buttons at least 44px tall, one `h1` per page, visible focus.
+- Language links keep `hreflang`.
 
 ## Ask the user first
 
-- **Before `git push`.** A theme with auto-update on in Hyphio rebuilds its live client sites from a push. Say
-  which themes changed and ask.
-- Before deleting or renaming a theme folder (Hyphio is connected to that folder).
+- Before `git push`: with auto-update on in Hyphio, a push rebuilds live client sites.
 
 ## Never
 
 - Write a password, token or key into a file, a commit, a remote URL or a chat reply.
 - `git push --force`.
-- Invent testimonials, client logos, prices or figures. Use clear placeholders and tell the user to replace them.
-- Add an npm package, a `package.json` or a build step to a theme folder: Hyphio supplies them.
+- Invent testimonials, client logos, prices or figures: use clear placeholders and say so.
+
+## Before you say a change is done
+
+```sh
+node .agents/skills/hyphio-theme/scripts/check-theme.mjs
+```

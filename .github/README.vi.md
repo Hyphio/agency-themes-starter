@@ -1,0 +1,47 @@
+# Hyphio Starter Theme
+
+Bắt đầu làm theme cho site [Hyphio](https://hyphio.com/vi/) của khách bằng AI lập trình. Quy tắc AI phải theo đã có
+sẵn trong repo, nên bạn không cần viết code.
+
+[English](../README.md) · Quy tắc: [Theme tùy chỉnh từ GitHub](https://hyphio.com/docs/vi/agency-themes/)
+
+## Bắt đầu
+
+1. Bấm **Use this template** để tạo bản của bạn (để riêng tư cũng được), rồi `git clone` về.
+2. Mở thư mục bằng [Claude Code](https://claude.com/claude-code), Codex, Cursor hoặc AI lập trình khác.
+3. Nói điều bạn muốn, ví dụ:
+   - "Làm theme cho phòng khám nha khoa: màu xanh dịu, dùng file logo tôi vừa bỏ vào thư mục."
+   - "Phối màu giống trang này: <địa chỉ>."
+   - "Hyphio báo dựng lỗi thế này: <dán vào>. Sửa giúp tôi."
+4. Trong Hyphio: **Cài đặt** → **Theme tùy chỉnh** → nối repo của bạn (bỏ trống ô thư mục) → **Áp lên site**.
+   Nên thử trên site nháp trước. Repo riêng tư cần thêm GitHub App của Hyphio.
+
+## Quy tắc AI đang theo
+
+Claude Code đọc [`CLAUDE.md`](../CLAUDE.md), file này nạp [`AGENTS.md`](../AGENTS.md); hướng dẫn từng bước nằm ở
+[skill `hyphio-theme`](../.agents/skills/hyphio-theme/SKILL.md). Tóm lại:
+
+- AI chỉ sửa những phần Hyphio dựng, không thêm thư viện.
+- Nội dung lấy từ trang quản trị của site, không viết cứng vào theme.
+- Màu dễ đọc ở cả sáng và tối, dùng thoải mái trên điện thoại.
+- AI hỏi trước khi push, vì push có thể cập nhật site đang chạy nếu bạn bật tự cập nhật.
+- AI không ghi mật khẩu hay token vào file, không force push, không bịa đánh giá hay số liệu.
+
+Bạn thêm quy tắc riêng của agency vào `AGENTS.md` (font, dòng chân trang, cách đặt tên).
+
+## Có sẵn gì
+
+Một theme blog một hoặc nhiều ngôn ngữ, viết sẵn bằng **Tailwind CSS v4**: trang chủ, bài viết, trang, chuyên mục,
+thẻ, tìm kiếm, RSS, menu, sáng và tối. Đổi màu và font trong `src/styles/theme.css`.
+
+## Kiểm tra trước khi push
+
+```sh
+node .agents/skills/hyphio-theme/scripts/check-theme.mjs
+```
+
+Hyphio còn chạy bước kiểm tra riêng, chặt hơn, khi dựng.
+
+## Giấy phép
+
+MIT. Dùng cho site của bạn và của khách hàng.

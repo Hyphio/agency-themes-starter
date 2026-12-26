@@ -1,0 +1,28 @@
+---
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+
+interface Props {
+	href: string;
+	title: string;
+	excerpt?: string;
+	/** The first card on the page loads its picture right away. */
+	priority?: boolean;
+	/** The post's featured_image field. */
+	image?: unknown;
+}
+const { href, title, excerpt, image, priority } = Astro.props;
+const media = (image ?? null) as MediaValue | null;
+---
+
+<li>
+	{
+		media && (
+			<a href={href} class="mb-3 block overflow-hidden rounded-lg" tabindex="-1" aria-hidden="true">
+				<Image image={media} alt="" sizes="(min-width: 44rem) 44rem, 100vw" priority={priority} />
+			</a>
+		)
+	}
+	<h2 class="text-xl font-bold"><a class="tap" href={href}>{title}</a></h2>
+	{excerpt && <p class="text-muted">{excerpt}</p>}
+</li>

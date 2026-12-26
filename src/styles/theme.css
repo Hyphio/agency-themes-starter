@@ -1,0 +1,77 @@
+/* Tailwind CSS v4. Start here: change the colours and the font, then use utility classes in the .astro files.
+   Each colour is light-dark(light mode, dark mode) with 4.5:1 text contrast, so no dark: classes are needed.
+   @plugin, @config and @source are refused by Hyphio. */
+@import "tailwindcss";
+
+@theme inline {
+	--color-paper: light-dark(#ffffff, #0b0b0c);
+	--color-surface: light-dark(#f5f5f7, #17171a);
+	--color-ink: light-dark(#111827, #f3f4f6);
+	--color-muted: light-dark(#5b6270, #9ca3af);
+	--color-line: light-dark(#e5e7eb, #2a2a2f);
+	--color-brand: light-dark(#4338ca, #a5b4fc);
+	--font-sans: system-ui, sans-serif;
+	--container-page: 44rem;
+}
+
+@layer base {
+	:root {
+		color-scheme: light dark;
+	}
+	:root.light {
+		color-scheme: light;
+	}
+	:root.dark {
+		color-scheme: dark;
+	}
+	body {
+		@apply bg-paper text-ink font-sans leading-relaxed;
+	}
+	h1 {
+		@apply my-4 text-3xl font-bold leading-tight;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-brand;
+	}
+}
+
+/* Links and buttons people tap: at least 44px tall. */
+@utility tap {
+	@apply inline-flex min-h-11 items-center;
+}
+@utility button {
+	@apply inline-flex min-h-11 items-center rounded-md border border-current px-4 text-brand;
+}
+@utility field {
+	@apply min-h-11 rounded-md border border-muted bg-paper px-3 text-ink;
+}
+
+/* Text written in the admin editor. */
+@layer components {
+	.content {
+		& :where(h2) {
+			@apply mt-8 mb-3 text-2xl font-bold;
+		}
+		& :where(h3) {
+			@apply mt-6 mb-2 text-xl font-bold;
+		}
+		& :where(p, ul, ol, blockquote, pre, figure) {
+			@apply my-4;
+		}
+		& :where(ul) {
+			@apply list-disc pl-6;
+		}
+		& :where(ol) {
+			@apply list-decimal pl-6;
+		}
+		& :where(a) {
+			@apply text-brand underline;
+		}
+		& :where(blockquote) {
+			@apply border-l-4 border-line pl-4 text-muted;
+		}
+		& :where(pre) {
+			@apply overflow-x-auto rounded-md bg-surface p-4;
+		}
+	}
+}

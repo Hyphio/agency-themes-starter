@@ -1,18 +1,18 @@
 ---
 name: hyphio-theme
-description: Make, change or fix a Hyphio agency theme in this repository (an Astro theme for an EmDash site hosted on Hyphio), check it and get it onto the sites. Use for "make a theme", "new client theme", "làm giao diện", "giao diện cho khách", "đổi màu", "đổi font", "thêm trang", "sửa header", "build bị lỗi", "đẩy giao diện lên", or any change under themes/ or shared/.
+description: Make, change or fix a Hyphio agency theme in this repository (an Astro theme for an EmDash site hosted on Hyphio), check it and get it onto the sites. Use for "make a theme", "new client theme", "làm giao diện", "giao diện cho khách", "đổi màu", "đổi font", "thêm trang", "sửa header", "build bị lỗi", "đẩy giao diện lên", or any change under src/ or public/.
 ---
 
 # Hyphio theme
 
 ## 1. Find out what is wanted
 
-Ask only what you cannot read here: which theme (or a new one for which client), the kind of site (blog, portfolio,
+Ask only what you cannot read here: which client the theme is for, the kind of site (blog, portfolio,
 marketing, several languages), colours, logo, font, and a site they like. Then work without stopping for small choices.
 
 ## 2. The base decides the content
 
-`hyphio-theme.json`: `{ "base": "...", "packages": ["astro", "emdash"] }`. The base brings the content types; the
+`hyphio-theme.json`: `{ "base": "...", "packages": ["astro", "emdash", "tailwindcss"] }`. The base brings the content types; the
 pages must serve these addresses.
 
 | base | content and addresses | menus | taxonomies |
@@ -22,7 +22,8 @@ pages must serve these addresses.
 | `marketing` | `pages` `/{slug}` (title, content as page sections) | primary, footer_product, footer_company, footer_support | none |
 | `portfolio` | `projects` `/work/{slug}` (title, featured_image, summary, client, year, content, gallery); `pages` `/{slug}` (title, content, layout sections) | primary, footer | tag |
 
-For a new theme copy the closest folder (`themes/cafe` for blog, `themes/studio` for portfolio), then change it.
+This starter is a `multilang` theme (a blog in one or several languages) styled with Tailwind CSS v4. Tailwind works
+on `multilang` only: moving to another base means rewriting the styles as plain CSS, so ask the user first.
 
 ## 3. What a theme folder may hold
 
@@ -46,24 +47,23 @@ For a new theme copy the closest folder (`themes/cafe` for blog, `themes/studio`
 3. Content comes from EmDash: `getEmDashCollection`, `getEmDashEntry`, `getMenu`, `getSiteSettings`. No menu, title
    or text of the client's site written into the theme.
 4. Media pictures go through `Image` from `emdash/ui` with `sizes`; the first one on screen gets `priority`.
-5. Colours in `theme.css` as `light-dark(light, dark)`, text contrast at least 4.5:1 in both.
+5. Style with Tailwind v4 utilities; colours as `@theme` tokens in `theme.css` written `light-dark(light, dark)`, text contrast at least 4.5:1 in both.
 6. Works on a phone: no sideways scrolling, links and buttons at least 44px tall, one `h1` per page, visible focus.
 7. Page sections an editor builds (the `layout` field on portfolio, page content on marketing) need a component
-   each, or they do not show (`themes/studio/src/components/PageBlocks.astro`).
-8. Words the theme prints itself are in `shared/components/strings.ts`, at least English and Vietnamese.
+   each, or they do not show (`Blocks` and `defineBlockComponents` from `emdash/ui`).
+8. Words the theme prints itself are in `src/components/strings.ts`, at least English and Vietnamese.
 
 ## 5. Check, save, publish
 
 ```sh
-node scripts/sync-shared.mjs
-node scripts/check-themes.mjs
+node .agents/skills/hyphio-theme/scripts/check-theme.mjs
 git add -A
 git commit -m "Theme: <what changed>"
 git push        # ask the user first
 ```
 
 Then tell the user: in Hyphio open **Settings** > **Custom themes**, refresh the theme, **Apply to sites** (try a
-test site first). A build takes 5 to 10 minutes. First time: connect this repo with the folder `themes/<name>`.
+test site first). A build takes 5 to 10 minutes. First time: connect this repo (leave the folder empty).
 
 ## When the build fails in Hyphio
 

@@ -1,0 +1,43 @@
+---
+// A post, at /posts/<slug>: the address the blog base uses in its sitemap and admin preview.
+import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings, getTranslations } from "emdash";
+import type { MediaValue } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Base from "../../../layouts/Base.astro";
+import { langFromParam, localePath } from "../../../i18n";
+import { shareImage } from "../../../components/share-image";
+
+const lang = langFromParam(Astro.params.lang);
+const slug = decodeSlug(Astro.params.slug);
+if (!lang || !slug) return Astro.rewrite("/404");
+
+const { entry: post, cacheHint } = await getEmDashEntry("posts", slug, { locale: lang });
+if (!post) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const cover = (post.data.featured_image ?? null) as MediaValue | null;
+
+const [settings, { translations }] = await Promise.all([getSiteSettings(), getTranslations("posts", post.data.id)]);
+const alternates = Object.fromEntries(
+	translations.filter((t) => t.status === "published" && t.slug).map((t) => [t.locale, localePath(t.locale, `/posts/${t.slug}`)]),
+);
+const seo = getSeoMeta(post, {
+	siteTitle: settings.title ?? "",
+	siteUrl: Astro.url.origin,
+	path: Astro.url.pathname.replace(/\/$/, ""),
+	defaultOgImage: shareImage(cover, Astro.url.origin),
+});
+const categories = post.data.terms?.category ?? [];
+const tags = post.data.terms?.tag ?? [];
+---
+
+<Base title={seo.title} description={seo.description} image={seo.ogImage} type="article" alternates={alternates}>
+	<article>
+		<h1>{post.data.title}</h1>
+		{cover && <Image image={cover} sizes="(min-width: 44rem) 44rem, 100vw" priority />}
+		<div class="content"><PortableText value={post.data.content} /></div>
+		<p class="flex flex-wrap gap-x-4 text-brand">
+			{categories.map((c) => <a class="tap" href={localePath(lang, `/category/${c.slug}`)}>{c.label}</a>)}
+			{tags.map((c) => <a class="tap" href={localePath(lang, `/tag/${c.slug}`)}>#{c.label}</a>)}
+		</p>
+	</article>
+</Base>
