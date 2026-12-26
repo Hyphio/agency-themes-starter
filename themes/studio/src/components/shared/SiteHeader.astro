@@ -1,22 +1,48 @@
 ---
 // Shared by every theme. Edit it here in shared/, then run `node scripts/sync-shared.mjs`:
 // the copy in each theme's src/components/shared/ is what Hyphio builds.
-import { getSiteSettings } from "emdash";
+import { getMenu, getSiteSettings } from "emdash";
 import { currentLang, languageName, localePath, locales, stripLocale } from "../../i18n";
+import { words } from "./strings";
 
+interface Props {
+	/** Where the language links go for one entry: its translation's own address. */
+	alternates?: Record<string, string>;
+}
+const { alternates = {} } = Astro.props;
 const lang = currentLang(Astro);
-const settings = await getSiteSettings();
-const here = stripLocale(Astro.url.pathname);
+const ui = words(lang);
+const [settings, menu] = await Promise.all([getSiteSettings(), getMenu("primary", { locale: lang })]);
+const here = stripLocale(Astro.originPathname ?? Astro.url.pathname);
 const others = locales().filter((l) => l !== lang);
+const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
+<a class="skip-link" href="#main">{ui.skip}</a>
 <header class="site-header">
 	<a class="site-title" href={localePath(lang, "/")}>{settings.title ?? "Home"}</a>
 	{
+		menu && menu.items.length > 0 && (
+			<nav class="site-nav" aria-label={ui.menu}>
+				{menu.items.map((item) => (
+					<a
+						href={item.url}
+						target={item.target}
+						rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+						aria-current={(item.url.replace(/\/$/, "") || "/") === current ? "page" : undefined}
+					>
+						{item.label}
+					</a>
+				))}
+			</nav>
+		)
+	}
+	{
 		others.length > 0 && (
-			<nav class="site-languages" aria-label="Languages">
+			<nav class="site-languages" aria-label={ui.languages}>
 				{others.map((l) => (
-					<a href={localePath(l, here)} hreflang={l} lang={l}>
+					// Keep hreflang: Hyphio remembers the visitor's language from it.
+					<a href={alternates[l] ?? localePath(l, here)} hreflang={l} lang={l}>
 						{languageName(l)}
 					</a>
 				))}

@@ -5,17 +5,19 @@ import { Image } from "emdash/ui";
 interface Props {
 	href: string;
 	title: string;
+	/** The first card on the page loads its picture right away. */
+	priority?: boolean;
 	/** The project's featured_image field. */
 	image?: unknown;
 	meta?: string;
 }
-const { href, title, image, meta } = Astro.props;
+const { href, title, image, meta, priority } = Astro.props;
 const media = (image ?? null) as MediaValue | null;
 ---
 
 <li class="project-card">
 	<a href={href}>
-		{media && <Image image={media} alt="" sizes="(min-width: 64rem) 20rem, 100vw" />}
+		{media && <Image image={media} alt="" sizes="(min-width: 64rem) 20rem, 100vw" priority={priority} />}
 		<h2>{title}</h2>
 		{meta && <p class="project-meta">{meta}</p>}
 	</a>

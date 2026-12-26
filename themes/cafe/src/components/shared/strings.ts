@@ -1,0 +1,48 @@
+// The few words the themes print themselves. Add a language by adding a block; others fall back to English.
+const en = {
+	skip: "Skip to content",
+	menu: "Main",
+	languages: "Languages",
+	footerMenu: "Footer",
+	system: "System",
+	light: "Light",
+	dark: "Dark",
+	appearance: "Appearance",
+	allPosts: "All posts",
+	allWork: "All work",
+	posts: "Posts",
+	work: "Work",
+	category: "Category",
+	tag: "Tag",
+	older: "Older",
+	empty: "Nothing here yet.",
+	search: "Search",
+	noResults: "No results.",
+	notFound: "Page not found",
+	home: "Back home",
+};
+
+const vi: typeof en = {
+	skip: "Bỏ qua tới nội dung",
+	menu: "Chính",
+	languages: "Ngôn ngữ",
+	footerMenu: "Cuối trang",
+	system: "Theo máy",
+	light: "Sáng",
+	dark: "Tối",
+	appearance: "Giao diện sáng/tối",
+	allPosts: "Tất cả bài viết",
+	allWork: "Tất cả dự án",
+	posts: "Bài viết",
+	work: "Dự án",
+	category: "Chuyên mục",
+	tag: "Thẻ",
+	older: "Cũ hơn",
+	empty: "Chưa có gì ở đây.",
+	search: "Tìm kiếm",
+	noResults: "Không tìm thấy.",
+	notFound: "Không tìm thấy trang",
+	home: "Về trang chủ",
+};
+
+export const words = (lang: string) => (lang.startsWith("vi") ? vi : en);

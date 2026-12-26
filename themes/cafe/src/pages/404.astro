@@ -1,8 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
+import { words } from "../components/shared/strings";
+import { currentLang, localePath } from "../i18n";
+
+const lang = currentLang(Astro);
+const ui = words(lang);
 ---
 
-<Base title="Not found">
-	<h1>Page not found</h1>
-	<p><a href="/">Back home</a></p>
+<Base title={ui.notFound}>
+	<h1>{ui.notFound}</h1>
+	<p><a class="button" href={localePath(lang, "/")}>{ui.home}</a></p>
 </Base>

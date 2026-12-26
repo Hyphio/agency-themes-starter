@@ -1,9 +1,9 @@
 ---
-// Every layout must render EmDashHead, EmDashBodyStart and EmDashBodyEnd:
-// Hyphio's analytics, search engine verification tags and cookie banner come through them.
+// Every layout must render EmDashHead, EmDashBodyStart and EmDashBodyEnd (Hyphio's analytics, search engine
+// verification tags and cookie banner come through them) and keep the generator tag.
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
-import { currentLang, intlLocale } from "../i18n"; // src/i18n.ts comes from the base template
+import { currentLang, defaultLocale, intlLocale, localePath, locales, stripLocale } from "../i18n"; // from the base template
 import SiteHeader from "../components/shared/SiteHeader.astro";
 import SiteFooter from "../components/shared/SiteFooter.astro";
 import "../styles/shared/base.css";
@@ -11,10 +11,33 @@ import "../styles/theme.css";
 
 interface Props {
 	title: string;
+	description?: string | null;
+	image?: string | null;
+	type?: "website" | "article";
+	/** Each translation's own address, for one entry. */
+	alternates?: Record<string, string>;
+	/** A page every language has (the home page, a list): name the other languages to search engines. */
+	everyLanguage?: boolean;
 }
-const { title } = Astro.props;
+const { title, description, image, type = "website", alternates, everyLanguage } = Astro.props;
 const lang = currentLang(Astro);
-const pageCtx = createPublicPageContext({ Astro, kind: "custom", title, pageTitle: title });
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: "custom",
+	pageType: type,
+	title,
+	pageTitle: title,
+	description,
+	canonical: `${Astro.url.origin}${Astro.url.pathname}`,
+	image,
+	seo: { ogImage: image },
+});
+const here = stripLocale(Astro.originPathname ?? Astro.url.pathname);
+const url = (code: string) => new URL(localePath(code, here), Astro.url.origin).href;
+const hreflang =
+	everyLanguage && locales().length > 1 && !Astro.url.searchParams.has("cursor")
+		? [...locales().map((code) => ({ code, href: url(code) })), { code: "x-default", href: url(defaultLocale()) }]
+		: [];
 ---
 
 <!doctype html>
@@ -25,11 +48,21 @@ const pageCtx = createPublicPageContext({ Astro, kind: "custom", title, pageTitl
 		<title>{title}</title>
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<EmDashHead page={pageCtx} />
+		<meta name="generator" content={Astro.generator} />
+		{hreflang.map((a) => <link rel="alternate" hreflang={a.code} href={a.href} />)}
+		<link rel="alternate" type="application/rss+xml" title={title} href={localePath(lang, "/rss.xml")} />
+		<script is:inline>
+			// The visitor's light or dark choice, before the first paint. No cookie: follow the device.
+			(function () {
+				var found = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+				if (found) document.documentElement.classList.add(found[1]);
+			})();
+		</script>
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
-		<SiteHeader />
-		<main class="wrap"><slot /></main>
+		<SiteHeader alternates={alternates} />
+		<main id="main" class="wrap"><slot /></main>
 		<SiteFooter />
 		<EmDashBodyEnd page={pageCtx} />
 	</body>

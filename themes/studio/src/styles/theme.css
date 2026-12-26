@@ -1,18 +1,10 @@
 /* Studio: black and white, wide grid. */
 :root {
-	--paper: #ffffff;
-	--ink: #111827;
-	--muted: #6b7280;
-	--accent: #111827;
+	--paper: light-dark(#ffffff, #0b0b0c);
+	--ink: light-dark(#111827, #f3f4f6);
+	--muted: light-dark(#6b7280, #9ca3af);
+	--accent: light-dark(#111827, #f3f4f6);
 	--width: 64rem;
-}
-@media (prefers-color-scheme: dark) {
-	:root {
-		--paper: #0b0b0c;
-		--ink: #f3f4f6;
-		--muted: #9ca3af;
-		--accent: #f3f4f6;
-	}
 }
 .project-grid {
 	list-style: none;
@@ -31,4 +23,7 @@
 }
 .project-meta {
 	color: var(--muted);
+}
+.block {
+	margin: 0 0 3rem;
 }

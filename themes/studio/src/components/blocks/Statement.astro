@@ -1,0 +1,9 @@
+---
+const { value, index } = Astro.props;
+const Heading = index === 0 ? "h1" : "h2";
+---
+
+<section class="block">
+	{value.label && <p class="project-meta">{value.label}</p>}
+	<Heading>{value.text}</Heading>
+</section>

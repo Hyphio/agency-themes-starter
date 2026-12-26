@@ -1,0 +1,10 @@
+---
+const { value } = Astro.props;
+---
+
+<section class="block">
+	<h2>{value.heading}</h2>
+	<ul>
+		{(value.clients ?? []).map((c: { name: string }) => <li>{c.name}</li>)}
+	</ul>
+</section>

@@ -1,0 +1,31 @@
+---
+// Search posts and pages, at /search?q=words.
+import { search } from "emdash";
+import Base from "../../layouts/Base.astro";
+import { words } from "../../components/shared/strings";
+import { langFromParam, localePath } from "../../i18n";
+
+const lang = langFromParam(Astro.params.lang);
+if (!lang) return Astro.rewrite("/404");
+const ui = words(lang);
+const query = Astro.url.searchParams.get("q")?.trim().slice(0, 100) ?? "";
+const results = query ? (await search(query, { collections: ["posts", "pages"], locale: lang, limit: 20 })).items : [];
+---
+
+<Base title={ui.search}>
+	<h1>{ui.search}</h1>
+	<form class="search" role="search" method="get">
+		<input type="search" name="q" value={query} maxlength="100" aria-label={ui.search} />
+		<button class="button" type="submit">{ui.search}</button>
+	</form>
+	{query && results.length === 0 && <p>{ui.noResults}</p>}
+	<ul>
+		{
+			results.map((r) => (
+				<li>
+					<a href={localePath(lang, `/${r.collection}/${r.slug ?? r.id}`)}>{r.title ?? r.slug}</a>
+				</li>
+			))
+		}
+	</ul>
+</Base>

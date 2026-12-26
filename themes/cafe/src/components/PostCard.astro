@@ -6,10 +6,12 @@ interface Props {
 	href: string;
 	title: string;
 	excerpt?: string;
+	/** The first card on the page loads its picture right away. */
+	priority?: boolean;
 	/** The post's featured_image field. */
 	image?: unknown;
 }
-const { href, title, excerpt, image } = Astro.props;
+const { href, title, excerpt, image, priority } = Astro.props;
 const media = (image ?? null) as MediaValue | null;
 ---
 
@@ -17,7 +19,7 @@ const media = (image ?? null) as MediaValue | null;
 	{
 		media && (
 			<a href={href} tabindex="-1" aria-hidden="true">
-				<Image image={media} alt="" sizes="(min-width: 44rem) 44rem, 100vw" />
+				<Image image={media} alt="" sizes="(min-width: 44rem) 44rem, 100vw" priority={priority} />
 			</a>
 		)
 	}

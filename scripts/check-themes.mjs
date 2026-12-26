@@ -9,7 +9,7 @@ import { extname, join, posix, relative } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
 const BASES = ["blog", "marketing", "portfolio", "multilang"];
-const PACKAGES = ["astro", "emdash", "react", "react-dom"];
+const PACKAGES = ["astro", "emdash", "react", "react-dom", "tailwindcss"];
 const DIRS = ["src/components", "src/layouts", "src/pages", "src/styles", "public"];
 const ROOT_FILES = /^(README|LICENSE|LICENCE|CHANGELOG)(\.[a-z]+)?$|^\.(gitignore|gitattributes|editorconfig|prettierrc|prettierignore)$/i;
 const RESERVED = ["_hyphio", "_emdash", "_astro", "_image", "_headers", "_redirects", "_routes.json", "_worker.js"];
@@ -29,6 +29,7 @@ function checkTheme(dir) {
 	}
 	if (manifest.base !== undefined && !BASES.includes(manifest.base)) problems.push(`hyphio-theme.json: base must be one of ${BASES.join(", ")}`);
 	for (const p of manifest.packages ?? []) if (!PACKAGES.includes(p)) problems.push(`hyphio-theme.json: package "${p}" is not allowed`);
+	if ((manifest.packages ?? []).includes("tailwindcss") && manifest.base !== "multilang") problems.push("hyphio-theme.json: tailwindcss works on the multilang base only");
 
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
 		if ([".git", ".github"].includes(e.name) || e.name === "hyphio-theme.json" || ROOT_FILES.test(e.name)) continue;
@@ -90,6 +91,9 @@ function checkCode(path, code, problems) {
 	if (/\brequire\s*\(/.test(code)) problems.push(`${path}: require() is refused`);
 	if (/\bimport\s*\(\s*[^"'\s)]/.test(code)) problems.push(`${path}: import() with a computed path is refused`);
 	for (const bad of ["process.env", "cloudflare:workers", "Astro.locals.runtime", "request.method"]) if (code.includes(bad)) problems.push(`${path}: ${bad} is outside the theme contract`);
+	if (/\bcaches\s*[.[]|\.\s*storage\b/.test(code)) problems.push(`${path}: the cache and storage are Hyphio's: a theme only reads`);
+	if (/\bexport\s*\{[^{}]*\b(POST|PUT|PATCH|DELETE|ALL)\b/.test(code)) problems.push(`${path}: endpoints answer GET, HEAD and OPTIONS only`);
+	if (path.startsWith("src/layouts/") && path.endsWith(".astro") && !/name=["']generator["']/.test(code)) problems.push(`${path}: keep <meta name="generator" content={Astro.generator} />`);
 	if (/^export\s+(const|async function|function)\s+(POST|PUT|PATCH|DELETE|ALL)\b/m.test(code)) problems.push(`${path}: endpoints answer GET, HEAD and OPTIONS only`);
 	if (path.startsWith("src/layouts/") && path.endsWith(".astro"))
 		for (const part of ["EmDashHead", "EmDashBodyStart", "EmDashBodyEnd"]) if (!code.includes(`<${part}`)) problems.push(`${path}: renders no <${part}> (analytics, verification tags and the cookie banner go missing)`);
