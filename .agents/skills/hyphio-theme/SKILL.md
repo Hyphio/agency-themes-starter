@@ -45,7 +45,8 @@ the EmDash admin when the theme is applied: never tell the user to add it by han
 			]
 		}
 	],
-	"menus": [{ "name": "primary", "label": "Main menu", "items": [{ "type": "custom", "label": "Recipes", "url": "/recipes" }] }]
+	"menus": [{ "name": "primary", "label": "Main menu", "items": [{ "type": "custom", "label": "Recipes", "url": "/recipes" }] }],
+	"content": { "recipes": [{ "id": "recipe-1", "slug": "tomato-soup", "status": "published", "data": { "title": "Tomato soup" } }] }
 }
 ```
 
@@ -56,7 +57,10 @@ the EmDash admin when the theme is applied: never tell the user to add it by han
   `reference` field names one: `"validation": { "relation": "<slug>", "multiple": true }`.
 - Hyphio adds what is missing and deletes nothing; labels, addresses and menus changed in the admin stay. A field cannot
   be renamed or change its type: add a new one.
-- No sample content or settings in the file. Pages must still work while a collection is empty.
+- `content`: sample entries by collection, `{ "recipes": [{ "id", "slug", "status": "published", "data" }] }`, at most 12
+  each. **Required for every collection the theme adds.** Write several, fill every field the pages show, link them with
+  `"$ref:<id>"`, no images. True facts only: never an invented price, number, review or customer.
+- No settings in the file. Pages must still work while a collection is empty.
 
 ## 4. What a theme folder may hold
 
@@ -88,7 +92,18 @@ One theme sits at the repo root. Several sit in `themes/<name>`, one folder each
    each, or they do not show (`Blocks` and `defineBlockComponents` from `emdash/ui`).
 8. Words the theme prints itself are in `src/components/strings.ts`, at least English and Vietnamese.
 
-## 6. Check, save, publish
+## 6. See it, check, save, publish
+
+Look at every change on this computer first, never by applying it: a site takes 3 theme changes a day and an account
+300 builds a month.
+
+```sh
+node .agents/skills/hyphio-theme/scripts/preview-theme.mjs --theme=.   # one of several themes: --theme=themes/<name>
+```
+
+It needs Node.js 22.23.4 or newer and writes a separate project beside the repository. Open the first address it prints: that
+fills in the sample content. Every save shows at once; after a change in `seed/seed.json`, stop and start it. Several languages:
+`--languages=vi,en`. Dashboard colours, plugins and image resizing are not in it.
 
 ```sh
 node .agents/skills/hyphio-theme/scripts/check-theme.mjs

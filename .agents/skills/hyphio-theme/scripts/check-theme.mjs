@@ -78,7 +78,7 @@ function checkTheme(dir) {
 	return { problems, count, base: manifest.base ?? "blog" };
 }
 
-// The content types the theme adds to its base: collections, relations and menus.
+// The content types the theme adds to its base: collections, relations, menus and their sample entries.
 function checkSeed(dir, problems) {
 	const say = (m) => problems.push(`seed/seed.json: ${m}`);
 	for (const name of readdirSync(join(dir, "seed"))) if (name !== "seed.json") problems.push(`seed/${name}: only seed/seed.json goes in this folder`);
@@ -89,7 +89,7 @@ function checkSeed(dir, problems) {
 		return say(e.code === "ENOENT" ? "missing" : "not valid JSON");
 	}
 	if (seed === null || typeof seed !== "object" || Array.isArray(seed)) return say("must be a JSON object");
-	for (const k of Object.keys(seed)) if (!["$schema", "version", "collections", "relations", "menus"].includes(k)) say(`"${k}": a theme brings collections, relations and menus only`);
+	for (const k of Object.keys(seed)) if (!["$schema", "version", "collections", "relations", "menus", "content"].includes(k)) say(`"${k}": a theme brings collections, relations, menus and content only`);
 	const list = (v, name) => (v === undefined ? [] : Array.isArray(v) && v.every((x) => x && typeof x === "object") ? v : (say(`${name} must be a list of objects`), []));
 	const slugOk = (s) => /^[a-z][a-z0-9_]{0,62}$/.test(s ?? "");
 	const relations = new Set(list(seed.relations, "relations").map((r) => r.slug));
@@ -102,6 +102,19 @@ function checkSeed(dir, problems) {
 			if (!f.label) say(`${at}: label is missing`);
 			if (!FIELD_TYPES.includes(f.type)) say(`${at}: type must be one of ${FIELD_TYPES.join(", ")}`);
 			if (f.type === "reference" && !relations.has(f.validation?.relation)) say(`${at}: validation.relation must name one of the theme's relations`);
+		}
+	}
+	const content = seed.content ?? {};
+	if (typeof content !== "object" || Array.isArray(content)) return say('content must be an object: { "recipes": [ ... ] }');
+	const own = list(seed.collections, "collections").map((c) => c.slug).filter((s) => !["posts", "pages", "projects"].includes(s));
+	const ids = new Set(Object.values(content).flat().map((e) => e?.id));
+	for (const slug of own) if (!content[slug]?.length) say(`collection ${slug}: add sample entries in content.${slug}, so a site shows full pages when the theme is applied`);
+	for (const [slug, entries] of Object.entries(content)) {
+		if (!own.includes(slug)) say(`content.${slug}: samples are only for the collections the theme adds`);
+		if (list(entries, `content.${slug}`).length > 12) say(`content.${slug}: at most 12 samples`);
+		for (const e of list(entries, `content.${slug}`)) {
+			if (!e.id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(e.slug ?? "") || !e.data) say(`content.${slug}: a sample needs an id, a slug (lowercase-words) and data`);
+			for (const [, id] of JSON.stringify(e.data ?? {}).matchAll(/"\$ref:([^"]*)"/g)) if (!ids.has(id)) say(`content.${slug}, ${e.slug}: $ref:${id} names no sample`);
 		}
 	}
 	for (const m of list(seed.menus, "menus")) for (const i of list(m.items, `menu ${m.name}: items`)) if (i.type !== "custom" || !i.label || !i.url) say(`menu ${m.name}: an item is { "type": "custom", "label": "Recipes", "url": "/recipes" }`);

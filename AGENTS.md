@@ -21,13 +21,19 @@ For any change to the theme, also follow `.agents/skills/hyphio-theme/SKILL.md`.
 | Words the theme prints | `src/components/strings.ts` |
 | Pages | `src/pages/[...lang]/` |
 | Base template, version, packages | `hyphio-theme.json` |
-| Content types the theme adds (collections, fields, menus) | `seed/seed.json` |
+| Content types the theme adds (collections, fields, menus, samples) | `seed/seed.json` |
 
 ## A theme is the look plus its content types
 
 A page that shows something the base has no collection for (recipes, apps, team members) gets that collection, its
 fields and its menu link in `seed/seed.json`, in the same change. Hyphio creates them in the EmDash admin when the theme
-is applied. Never tell the user to create a collection or field by hand. Format: the skill, section 3.
+is applied. Never tell the user to create a collection or field by hand. Every such collection also brings sample entries
+(`content`), enough to show full pages at once: the check refuses a theme without them. True facts only. Format: the skill, section 3.
+
+## See it on this computer first
+
+`node .agents/skills/hyphio-theme/scripts/preview-theme.mjs --theme=.` runs the theme with sample content (needs Node.js 22.23.4 or
+newer). Use it for every change: a site takes 3 theme changes a day and an account 300 builds a month.
 
 ## What Hyphio accepts
 

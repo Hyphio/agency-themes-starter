@@ -33,6 +33,7 @@ Claude Code reads [`CLAUDE.md`](CLAUDE.md), which loads [`AGENTS.md`](AGENTS.md)
 
 - A theme is the look plus its content types. A page that needs its own kind of content (recipes, apps) brings the
   collection in `seed/seed.json`, and Hyphio creates it in the admin when you apply the theme.
+  It also brings sample entries, so the site shows full pages at once.
 - It only changes what Hyphio builds, and adds no packages.
 - Content comes from your site's admin, not from the theme.
 - Readable colours in light and dark, comfortable on a phone.
@@ -47,6 +48,16 @@ A blog theme in one or several languages, styled with **Tailwind CSS v4**: home,
 search, RSS, menus, light and dark. Set your colours and font in `src/styles/theme.css`.
 
 `version` in `hyphio-theme.json` shows in Hyphio next to the theme: raise it with each push.
+
+## See it on your computer
+
+```sh
+node .agents/skills/hyphio-theme/scripts/preview-theme.mjs --theme=.
+```
+
+Needs [Node.js](https://nodejs.org) 22.23.4 or newer. Open the first address it prints: it fills in sample content. A saved
+change shows within seconds and uses none of your builds. On Hyphio, a site takes 3 theme changes a day and an account
+300 builds a month, so apply once the look is right.
 
 ## Check before you push
 

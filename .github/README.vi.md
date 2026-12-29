@@ -33,6 +33,7 @@ Claude Code đọc [`CLAUDE.md`](../CLAUDE.md), file này nạp [`AGENTS.md`](..
 
 - Theme gồm giao diện và cả loại nội dung. Trang cần loại nội dung riêng (công thức, ứng dụng) thì theme mang theo
   collection trong `seed/seed.json`, Hyphio tự tạo trong trang quản trị khi bạn áp theme.
+  Theme cũng mang theo bài mẫu, để site có đủ trang ngay.
 - AI chỉ sửa những phần Hyphio dựng, không thêm thư viện.
 - Nội dung lấy từ trang quản trị của site, không viết cứng vào theme.
 - Màu dễ đọc ở cả sáng và tối, dùng thoải mái trên điện thoại.
@@ -47,6 +48,16 @@ Một theme blog một hoặc nhiều ngôn ngữ, viết sẵn bằng **Tailwin
 thẻ, tìm kiếm, RSS, menu, sáng và tối. Đổi màu và font trong `src/styles/theme.css`.
 
 `version` trong `hyphio-theme.json` hiện cạnh tên theme trong Hyphio: tăng số này mỗi lần push.
+
+## Xem thử trên máy
+
+```sh
+node .agents/skills/hyphio-theme/scripts/preview-theme.mjs --theme=.
+```
+
+Cần [Node.js](https://nodejs.org) 22.23.4 trở lên. Mở địa chỉ đầu tiên lệnh in ra để có nội dung mẫu. Thay đổi vừa lưu hiện sau vài
+giây và không tốn lượt dựng. Trên Hyphio, mỗi site đổi theme tối đa 3 lần một ngày, mỗi tài khoản có 300 lượt dựng một
+tháng, nên chỉ áp khi đã ưng.
 
 ## Kiểm tra trước khi push
 
