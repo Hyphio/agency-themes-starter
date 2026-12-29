@@ -12,8 +12,9 @@ marketing, several languages), colours, logo, font, and a site they like. Then w
 
 ## 2. The base decides the content
 
-`hyphio-theme.json`: `{ "base": "...", "packages": ["astro", "emdash", "tailwindcss"] }`. The base brings the content types; the
-pages must serve these addresses.
+`hyphio-theme.json`: `{ "base": "...", "version": "1.0.0", "packages": ["astro", "emdash", "tailwindcss"] }`. `version` shows in
+Hyphio: raise it with each push. The base brings these content types, and the pages must serve these addresses.
+Anything else a page shows needs its own content type: section 3.
 
 | base | content and addresses | menus | taxonomies |
 |---|---|---|---|
@@ -25,11 +26,43 @@ pages must serve these addresses.
 This starter is a `multilang` theme (a blog in one or several languages) styled with Tailwind CSS v4. Tailwind works
 on `multilang` only: moving to another base means rewriting the styles as plain CSS, so ask the user first.
 
-## 3. What a theme folder may hold
+## 3. Bring the content types too
+
+A theme is the look plus its content types. For each page, ask where its content comes from. If the base has no
+collection for it (recipes, apps, team members), add one in `seed/seed.json` in the same change. Hyphio creates it in
+the EmDash admin when the theme is applied: never tell the user to add it by hand.
+
+```json
+{
+	"collections": [
+		{
+			"slug": "recipes", "label": "Recipes", "labelSingular": "Recipe", "urlPattern": "/recipes/{slug}",
+			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"fields": [
+				{ "slug": "title", "label": "Title", "type": "string", "required": true, "searchable": true },
+				{ "slug": "photo", "label": "Photo", "type": "image" },
+				{ "slug": "content", "label": "Steps", "type": "portableText" }
+			]
+		}
+	],
+	"menus": [{ "name": "primary", "label": "Main menu", "items": [{ "type": "custom", "label": "Recipes", "url": "/recipes" }] }]
+}
+```
+
+- Field types: string, text, number, integer, boolean, datetime, select, multiSelect, portableText, image, file,
+  reference, json, slug, url, repeater.
+- To add fields to one of the base's collections, use its `slug` and list only the new fields.
+- `relations` join two collections: `slug`, `parentCollection`, `childCollection`, `parentLabel`, `childLabel`. A
+  `reference` field names one: `"validation": { "relation": "<slug>", "multiple": true }`.
+- Hyphio adds what is missing and deletes nothing; labels, addresses and menus changed in the admin stay. A field cannot
+  be renamed or change its type: add a new one.
+- No sample content or settings in the file. Pages must still work while a collection is empty.
+
+## 4. What a theme folder may hold
 
 One theme sits at the repo root. Several sit in `themes/<name>`, one folder each, never anywhere else.
 
-- `hyphio-theme.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles`, `public`. Nothing else is built.
+- `hyphio-theme.json`, `seed/seed.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles`, `public`. Nothing else is built.
 - Imports: `astro`, `emdash` (also `emdash/ui`, `emdash/page`), `react`, `react-dom`, `astro:*` basics
   (`astro:content`, `astro:assets`, `astro:transitions`, `astro:i18n`, `astro:middleware`, `astro:prefetch`),
   `tailwindcss` on `multilang` only, and relative files inside the theme's `src/`.
@@ -39,7 +72,7 @@ One theme sits at the repo root. Several sit in `themes/<name>`, one folder each
 - Files up to 5 MB each and 50 MB in all. No hidden names, no names starting with `hyphio`, and in `public/` no
   `_hyphio`, `_emdash`, `_astro`, `_image`, `_headers` or `_redirects`.
 
-## 4. Every theme keeps these
+## 5. Every theme keeps these
 
 1. Each layout renders `EmDashHead`, `EmDashBodyStart`, `EmDashBodyEnd` and
    `<meta name="generator" content={Astro.generator} />`. Without the EmDash parts, analytics, verification tags and
@@ -55,7 +88,7 @@ One theme sits at the repo root. Several sit in `themes/<name>`, one folder each
    each, or they do not show (`Blocks` and `defineBlockComponents` from `emdash/ui`).
 8. Words the theme prints itself are in `src/components/strings.ts`, at least English and Vietnamese.
 
-## 5. Check, save, publish
+## 6. Check, save, publish
 
 ```sh
 node .agents/skills/hyphio-theme/scripts/check-theme.mjs

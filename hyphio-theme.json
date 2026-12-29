@@ -1,1 +1,1 @@
-{ "base": "multilang", "packages": ["astro", "emdash", "tailwindcss"] }
+{ "base": "multilang", "version": "1.0.0", "packages": ["astro", "emdash", "tailwindcss"] }

@@ -16,6 +16,7 @@ const IMAGES = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico
 const SRC_EXT = [".astro", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".json", ".md", ...IMAGES];
 const PUBLIC_EXT = [".css", ".js", ".json", ".txt", ".xml", ".webmanifest", ".pdf", ".mp4", ".webm", ".mp3", ...IMAGES];
 const CODE_EXT = [".astro", ".ts", ".tsx", ".js", ".jsx", ".mjs"];
+const FIELD_TYPES = ["string", "text", "number", "integer", "boolean", "datetime", "select", "multiSelect", "portableText", "image", "file", "reference", "json", "slug", "url", "repeater"];
 const MB = 1024 * 1024;
 
 function checkTheme(dir) {
@@ -32,9 +33,11 @@ function checkTheme(dir) {
 
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
 		if ([".git", ".github", ".claude", ".agents", "AGENTS.md", "CLAUDE.md"].includes(e.name) || e.name === "hyphio-theme.json" || ROOT_FILES.test(e.name)) continue;
-		if (["src", "public"].includes(e.name) && e.isDirectory()) continue;
-		problems.push(`${e.name}: a theme folder holds only ${DIRS.join(", ")} and hyphio-theme.json`);
+		if (["src", "public", "seed"].includes(e.name) && e.isDirectory()) continue;
+		problems.push(`${e.name}: a theme folder holds only ${DIRS.join(", ")}, seed/seed.json and hyphio-theme.json`);
 	}
+	if (manifest.version !== undefined && typeof manifest.version !== "string") problems.push('hyphio-theme.json: version must be text, such as "1.0.0"');
+	if (existsSync(join(dir, "seed"))) checkSeed(dir, problems);
 	if (!existsSync(join(dir, "src/pages"))) problems.push("src/pages: missing (a theme brings every page of the site)");
 
 	let count = 0;
@@ -73,6 +76,35 @@ function checkTheme(dir) {
 	if (count > 2000) problems.push(`${count} files: at most 2,000`);
 	if (total > 50 * MB) problems.push(`${(total / MB).toFixed(1)} MB in all: at most 50 MB`);
 	return { problems, count, base: manifest.base ?? "blog" };
+}
+
+// The content types the theme adds to its base: collections, relations and menus.
+function checkSeed(dir, problems) {
+	const say = (m) => problems.push(`seed/seed.json: ${m}`);
+	for (const name of readdirSync(join(dir, "seed"))) if (name !== "seed.json") problems.push(`seed/${name}: only seed/seed.json goes in this folder`);
+	let seed;
+	try {
+		seed = JSON.parse(readFileSync(join(dir, "seed/seed.json"), "utf8"));
+	} catch (e) {
+		return say(e.code === "ENOENT" ? "missing" : "not valid JSON");
+	}
+	if (seed === null || typeof seed !== "object" || Array.isArray(seed)) return say("must be a JSON object");
+	for (const k of Object.keys(seed)) if (!["$schema", "version", "collections", "relations", "menus"].includes(k)) say(`"${k}": a theme brings collections, relations and menus only`);
+	const list = (v, name) => (v === undefined ? [] : Array.isArray(v) && v.every((x) => x && typeof x === "object") ? v : (say(`${name} must be a list of objects`), []));
+	const slugOk = (s) => /^[a-z][a-z0-9_]{0,62}$/.test(s ?? "");
+	const relations = new Set(list(seed.relations, "relations").map((r) => r.slug));
+	for (const c of list(seed.collections, "collections")) {
+		if (!slugOk(c.slug)) say(`collection "${c.slug}": slug must be lowercase letters, digits and _`);
+		if (c.urlPattern !== undefined && !/^\/(?:[\w-]+\/)*\{slug\}\/?$/.test(c.urlPattern)) say(`collection ${c.slug}: urlPattern must look like "/recipes/{slug}"`);
+		for (const f of list(c.fields, `collection ${c.slug}: fields`)) {
+			const at = `collection ${c.slug}, field ${f.slug}`;
+			if (!slugOk(f.slug)) say(`${at}: slug must be lowercase letters, digits and _`);
+			if (!f.label) say(`${at}: label is missing`);
+			if (!FIELD_TYPES.includes(f.type)) say(`${at}: type must be one of ${FIELD_TYPES.join(", ")}`);
+			if (f.type === "reference" && !relations.has(f.validation?.relation)) say(`${at}: validation.relation must name one of the theme's relations`);
+		}
+	}
+	for (const m of list(seed.menus, "menus")) for (const i of list(m.items, `menu ${m.name}: items`)) if (i.type !== "custom" || !i.label || !i.url) say(`menu ${m.name}: an item is { "type": "custom", "label": "Recipes", "url": "/recipes" }`);
 }
 
 function checkCode(path, code, problems) {

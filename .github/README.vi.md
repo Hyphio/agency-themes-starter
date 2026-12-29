@@ -23,7 +23,7 @@ sẵn trong repo, nên bạn không cần viết code.
 | Một theme (repo mẫu này) | Gốc repo | Bỏ trống |
 | Nhiều theme | `themes/<tên>`, mỗi theme một thư mục | `themes/<tên>` |
 
-Muốn chứa nhiều theme, chuyển `hyphio-theme.json`, `src` và `public` vào `themes/<tên>` rồi thêm theme tiếp theo bên
+Muốn chứa nhiều theme, chuyển `hyphio-theme.json`, `src`, `public` và `seed` (nếu có) vào `themes/<tên>` rồi thêm theme tiếp theo bên
 cạnh. Các file quy tắc vẫn ở gốc repo. Lệnh kiểm tra bên dưới khi đó chạy cho mọi theme.
 
 ## Quy tắc AI đang theo
@@ -31,6 +31,8 @@ cạnh. Các file quy tắc vẫn ở gốc repo. Lệnh kiểm tra bên dưới
 Claude Code đọc [`CLAUDE.md`](../CLAUDE.md), file này nạp [`AGENTS.md`](../AGENTS.md); hướng dẫn từng bước nằm ở
 [skill `hyphio-theme`](../.agents/skills/hyphio-theme/SKILL.md). Tóm lại:
 
+- Theme gồm giao diện và cả loại nội dung. Trang cần loại nội dung riêng (công thức, ứng dụng) thì theme mang theo
+  collection trong `seed/seed.json`, Hyphio tự tạo trong trang quản trị khi bạn áp theme.
 - AI chỉ sửa những phần Hyphio dựng, không thêm thư viện.
 - Nội dung lấy từ trang quản trị của site, không viết cứng vào theme.
 - Màu dễ đọc ở cả sáng và tối, dùng thoải mái trên điện thoại.
@@ -43,6 +45,8 @@ Bạn thêm quy tắc riêng của agency vào `AGENTS.md` (font, dòng chân tr
 
 Một theme blog một hoặc nhiều ngôn ngữ, viết sẵn bằng **Tailwind CSS v4**: trang chủ, bài viết, trang, chuyên mục,
 thẻ, tìm kiếm, RSS, menu, sáng và tối. Đổi màu và font trong `src/styles/theme.css`.
+
+`version` trong `hyphio-theme.json` hiện cạnh tên theme trong Hyphio: tăng số này mỗi lần push.
 
 ## Kiểm tra trước khi push
 

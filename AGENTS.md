@@ -20,11 +20,18 @@ For any change to the theme, also follow `.agents/skills/hyphio-theme/SKILL.md`.
 | Header, footer | `src/components/SiteHeader.astro`, `SiteFooter.astro` |
 | Words the theme prints | `src/components/strings.ts` |
 | Pages | `src/pages/[...lang]/` |
-| Base template and packages | `hyphio-theme.json` |
+| Base template, version, packages | `hyphio-theme.json` |
+| Content types the theme adds (collections, fields, menus) | `seed/seed.json` |
+
+## A theme is the look plus its content types
+
+A page that shows something the base has no collection for (recipes, apps, team members) gets that collection, its
+fields and its menu link in `seed/seed.json`, in the same change. Hyphio creates them in the EmDash admin when the theme
+is applied. Never tell the user to create a collection or field by hand. Format: the skill, section 3.
 
 ## What Hyphio accepts
 
-- Only `hyphio-theme.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles` and `public` are built.
+- Only `hyphio-theme.json`, `seed/seed.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles` and `public` are built.
 - Imports: `astro`, `emdash`, `react`, `react-dom`, `tailwindcss`, `astro:*` basics, and relative files inside `src/`.
   No other npm package, no `package.json`, no build step: Hyphio supplies them.
 - Pages only read. No form handlers, no POST, no `env`, `process.env`, `caches` or storage.

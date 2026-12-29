@@ -23,7 +23,7 @@ are already here, so you do not need to write code.
 | One theme (this starter) | The root | Leave empty |
 | Several themes | `themes/<name>`, one folder per theme | `themes/<name>` |
 
-To hold several, move `hyphio-theme.json`, `src` and `public` into `themes/<name>`, and add the next theme beside it.
+To hold several, move `hyphio-theme.json`, `src`, `public` and `seed` (if any) into `themes/<name>`, and add the next theme beside it.
 The rule files stay at the root. The check below then runs on every theme.
 
 ## The rules your AI follows
@@ -31,6 +31,8 @@ The rule files stay at the root. The check below then runs on every theme.
 Claude Code reads [`CLAUDE.md`](CLAUDE.md), which loads [`AGENTS.md`](AGENTS.md); the step by step guide is the
 [`hyphio-theme` skill](.agents/skills/hyphio-theme/SKILL.md). In short:
 
+- A theme is the look plus its content types. A page that needs its own kind of content (recipes, apps) brings the
+  collection in `seed/seed.json`, and Hyphio creates it in the admin when you apply the theme.
 - It only changes what Hyphio builds, and adds no packages.
 - Content comes from your site's admin, not from the theme.
 - Readable colours in light and dark, comfortable on a phone.
@@ -43,6 +45,8 @@ Add your agency's own rules to `AGENTS.md` (your fonts, your footer line, how yo
 
 A blog theme in one or several languages, styled with **Tailwind CSS v4**: home, posts, pages, categories, tags,
 search, RSS, menus, light and dark. Set your colours and font in `src/styles/theme.css`.
+
+`version` in `hyphio-theme.json` shows in Hyphio next to the theme: raise it with each push.
 
 ## Check before you push
 
