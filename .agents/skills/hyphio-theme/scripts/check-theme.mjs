@@ -2,7 +2,7 @@
 // A quick pre-check of the theme before you push, for the rules Hyphio checks when it builds
 // (https://hyphio.com/docs/agency-themes/). Hyphio's own check is the one that counts: it may refuse more.
 //
-//   node .agents/skills/hyphio-theme/scripts/check-theme.mjs          # the theme at the repo root
+//   node .agents/skills/hyphio-theme/scripts/check-theme.mjs          # the theme at the repo root, or every themes/<name>
 //   node .agents/skills/hyphio-theme/scripts/check-theme.mjs <folder>  # a theme in a folder
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, posix, resolve } from "node:path";
@@ -98,7 +98,17 @@ function checkCode(path, code, problems) {
 		for (const part of ["EmDashHead", "EmDashBodyStart", "EmDashBodyEnd"]) if (!code.includes(`<${part}`)) problems.push(`${path}: renders no <${part}> (analytics, verification tags and the cookie banner go missing)`);
 }
 
-const { problems, count, base } = checkTheme(resolve(process.argv[2] ?? "."));
-if (problems.length) console.error(`✗ ${problems.join("\n✗ ")}`);
-else console.log(`✓ Theme ok: ${count} files, base ${base}`);
-process.exit(problems.length ? 1 : 0);
+// One theme sits at the root, several in themes/<name>.
+const several = !process.argv[2] && !existsSync("hyphio-theme.json") && existsSync("themes");
+const dirs = several ? readdirSync("themes", { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `themes/${e.name}`) : [process.argv[2] ?? "."];
+if (!dirs.length) console.error("✗ themes: no theme folder in it");
+let failed = !dirs.length;
+for (const dir of dirs) {
+	const { problems, count, base } = checkTheme(resolve(dir));
+	const name = several ? `${dir}: ` : "";
+	if (problems.length) {
+		failed = true;
+		console.error(problems.map((p) => `✗ ${name}${p}`).join("\n"));
+	} else console.log(`✓ ${name}Theme ok: ${count} files, base ${base}`);
+}
+process.exit(failed ? 1 : 0);

@@ -16,6 +16,16 @@ are already here, so you do not need to write code.
 4. In Hyphio: **Settings** → **Custom themes** → connect your repo (folder left empty) → **Apply to sites**.
    Try a test site first. A private repo also needs Hyphio's GitHub App.
 
+## Where the theme goes
+
+| Your repository holds | `hyphio-theme.json` goes in | Theme folder in Hyphio |
+|---|---|---|
+| One theme (this starter) | The root | Leave empty |
+| Several themes | `themes/<name>`, one folder per theme | `themes/<name>` |
+
+To hold several, move `hyphio-theme.json`, `src` and `public` into `themes/<name>`, and add the next theme beside it.
+The rule files stay at the root. The check below then runs on every theme.
+
 ## The rules your AI follows
 
 Claude Code reads [`CLAUDE.md`](CLAUDE.md), which loads [`AGENTS.md`](AGENTS.md); the step by step guide is the

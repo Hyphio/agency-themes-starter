@@ -27,6 +27,8 @@ on `multilang` only: moving to another base means rewriting the styles as plain 
 
 ## 3. What a theme folder may hold
 
+One theme sits at the repo root. Several sit in `themes/<name>`, one folder each, never anywhere else.
+
 - `hyphio-theme.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles`, `public`. Nothing else is built.
 - Imports: `astro`, `emdash` (also `emdash/ui`, `emdash/page`), `react`, `react-dom`, `astro:*` basics
   (`astro:content`, `astro:assets`, `astro:transitions`, `astro:i18n`, `astro:middleware`, `astro:prefetch`),
@@ -63,7 +65,8 @@ git push        # ask the user first
 ```
 
 Then tell the user: in Hyphio open **Settings** > **Custom themes**, refresh the theme, **Apply to sites** (try a
-test site first). A build takes 5 to 10 minutes. First time: connect this repo (leave the folder empty).
+test site first). A build takes 5 to 10 minutes. First time: connect this repo (leave the folder empty; with
+several themes, type `themes/<name>`).
 
 ## When the build fails in Hyphio
 

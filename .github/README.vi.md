@@ -16,6 +16,16 @@ sẵn trong repo, nên bạn không cần viết code.
 4. Trong Hyphio: **Cài đặt** → **Theme tùy chỉnh** → nối repo của bạn (bỏ trống ô thư mục) → **Áp lên site**.
    Nên thử trên site nháp trước. Repo riêng tư cần thêm GitHub App của Hyphio.
 
+## Để theme ở đâu
+
+| Repo của bạn chứa | Để `hyphio-theme.json` ở | Ô thư mục theme trong Hyphio |
+|---|---|---|
+| Một theme (repo mẫu này) | Gốc repo | Bỏ trống |
+| Nhiều theme | `themes/<tên>`, mỗi theme một thư mục | `themes/<tên>` |
+
+Muốn chứa nhiều theme, chuyển `hyphio-theme.json`, `src` và `public` vào `themes/<tên>` rồi thêm theme tiếp theo bên
+cạnh. Các file quy tắc vẫn ở gốc repo. Lệnh kiểm tra bên dưới khi đó chạy cho mọi theme.
+
 ## Quy tắc AI đang theo
 
 Claude Code đọc [`CLAUDE.md`](../CLAUDE.md), file này nạp [`AGENTS.md`](../AGENTS.md); hướng dẫn từng bước nằm ở
