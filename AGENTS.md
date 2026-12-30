@@ -50,6 +50,14 @@ newer). Use it for every change: a site takes 3 theme changes a day and an accou
 - No `tailwind.config.js`; `@plugin`, `@config`, `@reference` and `@source` are refused, so no Tailwind plugins.
 - Keep `"base": "multilang"`: Tailwind works on that base only.
 
+## Design and motion
+
+- Start from a theme or block that already works and restyle it; never from a blank page.
+- Icons are Lucide paths in one `Icon.astro`. Colours come from the customer's logo and trade.
+- Motion is smooth: one curve `cubic-bezier(.22, 1, .36, 1)`, only `transform` and `opacity`. Cards lift 6px over a fading shadow; menus fade and slide; nothing appears in one frame.
+- `prefers-reduced-motion` stops it all; phones get no blur and no slow zoom.
+- Look at every open state (hover, drop-down, phone menu) at 1280, 768 and 390 before showing it.
+
 ## What every change keeps
 
 - `EmDashHead`, `EmDashBodyStart`, `EmDashBodyEnd` and the `generator` meta tag in every layout (analytics,
