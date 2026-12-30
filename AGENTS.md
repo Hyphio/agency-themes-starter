@@ -58,6 +58,12 @@ newer). Use it for every change: a site takes 3 theme changes a day and an accou
 - `prefers-reduced-motion` stops it all; phones get no blur and no slow zoom.
 - Look at every open state (hover, drop-down, phone menu) at 1280, 768 and 390 before showing it.
 
+## Designed pages stay editable
+
+- A designed page (home, landing, about, list heading) is an entry in a collection, laid out with a `blocks` field: one block type per section. Its words and pictures are never written in `.astro`.
+- Spread `{...page.edit.content}` on the blocks' wrapper and `{...page.edit.title}` on the title, and print field text as saved, so it can be edited on the page.
+- Every public collection supports `seo` and has a `urlPattern` matching its route, so its pages are in `/sitemap.xml`.
+
 ## What every change keeps
 
 - `EmDashHead`, `EmDashBodyStart`, `EmDashBodyEnd` and the `generator` meta tag in every layout (analytics,
