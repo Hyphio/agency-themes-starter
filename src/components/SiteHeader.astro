@@ -1,4 +1,5 @@
 ---
+import { Image } from "emdash/ui";
 // Shared by every theme. Edit it here in shared/, then run `node scripts/sync-shared.mjs`:
 // the copy in each theme's src/components/ is what Hyphio builds.
 import { getMenu, getSiteSettings } from "emdash";
@@ -20,7 +21,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 <a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:rounded-md focus:bg-paper focus:p-3" href="#main">{ui.skip}</a>
 <header class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6">
-	<a class="tap font-bold" href={localePath(lang, "/")}>{settings.title ?? "Home"}</a>
+	<a class="tap font-bold" href={localePath(lang, "/")}>{settings.logo?.url ? <Image class="h-8 w-auto" image={{ id: settings.logo.mediaId, src: settings.logo.url, alt: settings.title ?? "Home", width: settings.logo.width, height: settings.logo.height }} alt={settings.title ?? "Home"} /> : (settings.title ?? "Home")}</a>
 	{
 		menu && menu.items.length > 0 && (
 			<nav class="flex flex-wrap gap-x-4 text-brand" aria-label={ui.menu}>

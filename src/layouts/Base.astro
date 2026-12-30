@@ -1,4 +1,5 @@
 ---
+import { getSiteSettings } from "emdash";
 // Every layout must render EmDashHead, EmDashBodyStart and EmDashBodyEnd (Hyphio's analytics, search engine
 // verification tags and cookie banner come through them) and keep the generator tag.
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
@@ -20,6 +21,7 @@ interface Props {
 }
 const { title, description, image, type = "website", alternates, everyLanguage } = Astro.props;
 const lang = currentLang(Astro);
+const settings = await getSiteSettings();
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: "custom",
@@ -45,7 +47,7 @@ const hreflang =
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{title}</title>
-		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		{!settings.favicon?.url && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
 		<EmDashHead page={pageCtx} />
 		<meta name="generator" content={Astro.generator} />
 		{hreflang.map((a) => <link rel="alternate" hreflang={a.code} href={a.href} />)}

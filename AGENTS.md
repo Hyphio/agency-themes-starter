@@ -55,6 +55,8 @@ newer). Use it for every change: a site takes 3 theme changes a day and an accou
 - `EmDashHead`, `EmDashBodyStart`, `EmDashBodyEnd` and the `generator` meta tag in every layout (analytics,
   verification tags and the cookie banner come through them).
 - Menus, titles and texts come from EmDash, never written into the theme.
+- The logo and favicon are the site's own settings (`getSiteSettings().logo` / `.favicon`), never fixed in the theme:
+  a file in `public/` shows only while the setting is empty, and its `<link rel="icon">` is left out once one is set.
 - Pictures through `Image` from `emdash/ui` with `sizes`.
 - Colours as `light-dark(light, dark)` tokens (no `dark:` classes, no raw palette colours), contrast at least 4.5:1.
 - On a phone: no sideways scrolling, links and buttons at least 44px tall, one `h1` per page, visible focus.
