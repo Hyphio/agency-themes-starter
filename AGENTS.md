@@ -56,6 +56,10 @@ newer). Use it for every change: a site takes 3 theme changes a day and an accou
 - Icons are Lucide paths in one `Icon.astro`. Colours come from the customer's logo and trade.
 - Motion is smooth: one curve `cubic-bezier(.22, 1, .36, 1)`, only `transform` and `opacity`. Cards lift 6px over a fading shadow; menus fade and slide; nothing appears in one frame.
 - `prefers-reduced-motion` stops it all; phones get no blur and no slow zoom.
+- Up to 60rem the menu is a hamburger (Lucide `menu` and `x`) opening a `popover` panel that fades and slides.
+- Every picture is lazy (`loading="lazy"`, `decoding="async"`), except the first screen's. One still loading arrives blurred and turns sharp; on phones it only fades in.
+- Pick a font for this customer's trade and context (Inter is only the default). Its `woff2` files and licence live in the theme (`public/fonts/`, `@font-face`), never a CDN link; name them `--font-heading` and `--font-body`.
+- A mockup follows the same rules as the theme.
 - Look at every open state (hover, drop-down, phone menu) at 1280, 768 and 390 before showing it.
 
 ## Designed pages stay editable
