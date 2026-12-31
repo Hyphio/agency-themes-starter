@@ -124,6 +124,22 @@ Then tell the user: in Hyphio open **Settings** > **Custom themes**, refresh the
 test site first). A build takes 5 to 10 minutes. First time: connect this repo (leave the folder empty; with
 several themes, type `themes/<name>`).
 
+## The client guide
+
+The guide sits in the `README.md` beside `hyphio-theme.json`, under exactly one of these headings: `## Website guide` or
+`## Hướng dẫn quản lý website`. The Guide tab shows it up to the next `#` or `##`; the rest of the README is not shown
+there.
+
+- Write it in the client's language, for someone who writes no code: where each kind of content is edited, one `###` per
+  everyday task, field labels as `seed/seed.json` has them, each limit the theme sets (how many show, which order, what
+  hides when a field is empty). Read limits in `src/`, never guess.
+- `###` headings, one-level lists, tables, bold and `https` links work. A page of the site is a path:
+  `[Admin](/_emdash/admin)`. Pictures and HTML do not show. No password, token or internal note.
+- **Keep it current:** before each push, reread the guide against `git diff` and fix what is no longer true. Clients see
+  the new text after the theme is applied again.
+
+Method and a template: https://hyphio.com/docs/client-guide/
+
 ## When the build fails in Hyphio
 
 The script here holds Hyphio's rules, but it does not compile the theme. Look for: an import outside the list, a missing page for an address

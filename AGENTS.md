@@ -80,6 +80,13 @@ newer). Use it for every change: a site takes 3 theme changes a day and an accou
 - On a phone: no sideways scrolling, links and buttons at least 44px tall, one `h1` per page, visible focus.
 - Language links keep `hreflang`.
 
+## The client guide stays true
+
+Hyphio shows one section of the theme's `README.md` to the people who run the site, in the site's **Guide** tab: the text
+under `## Website guide` or `## Hướng dẫn quản lý website`. When you change a content type, field, label, menu, setting or
+limit, edit that section in the same commit. No such section yet and a client will run the site: offer to write it. How:
+the skill, "The client guide".
+
 ## Ask the user first
 
 - Before `git push`: with auto-update on in Hyphio, a push rebuilds live client sites.
