@@ -21,7 +21,7 @@ For any change to the theme, also follow `.agents/skills/hyphio-theme/SKILL.md`.
 | Words the theme prints | `src/components/strings.ts` |
 | Pages | `src/pages/[...lang]/` |
 | Base template, version, packages | `hyphio-theme.json` |
-| Content types the theme adds (collections, fields, menus, samples) | `seed/seed.json` |
+| Content types and forms the theme adds (collections, fields, menus, samples) | `seed/seed.json` |
 
 ## A theme is the look plus its content types
 
@@ -48,7 +48,7 @@ newer). Use it for every change: a site takes 3 theme changes a day and an accou
 - Utility classes in the `.astro` files; tokens in `@theme` in `src/styles/theme.css` (`bg-paper`, `text-ink`,
   `text-muted`, `text-brand`, `border-line`, `max-w-page`, and the `tap`, `button`, `field` utilities).
 - No `tailwind.config.js`; `@plugin`, `@config`, `@reference` and `@source` are refused, so no Tailwind plugins.
-- Keep `"base": "multilang"`: Tailwind works on that base only.
+- Tailwind works on every base. This starter is `multilang`: before changing `"base"`, ask the user, as the pages and addresses change with it.
 
 ## Design and motion
 

@@ -24,7 +24,7 @@ Anything else a page shows needs its own content type: section 3.
 | `portfolio` | `projects` `/work/{slug}` (title, featured_image, summary, client, year, content, gallery); `pages` `/{slug}` (title, content, layout sections) | primary, footer | tag |
 
 This starter is a `multilang` theme (a blog in one or several languages) styled with Tailwind CSS v4. Tailwind works
-on `multilang` only: moving to another base means rewriting the styles as plain CSS, so ask the user first.
+on every base. Moving to another base changes the content and addresses the pages serve, so ask the user first.
 
 ## 3. Bring the content types too
 
@@ -60,6 +60,14 @@ the EmDash admin when the theme is applied: never tell the user to add it by han
 - `content`: sample entries by collection, `{ "recipes": [{ "id", "slug", "status": "published", "data" }] }`, at most 12
   each. **Required for every collection the theme adds.** Write several, fill every field the pages show, link them with
   `"$ref:<id>"`, no images. True facts only: never an invented price, number, review or customer.
+- `forms`: every form the pages show (email box, contact form), so nobody builds one by hand: `slug` (`newsletter` for
+  news, `gift` for a gift), `name`, `submitLabel`, `confirmationMessage`, `fields` (`name`, `label`, `type`, `required`,
+  `placeholder`, `helpText`, `options`, `width`: full or half). Types: text, email, textarea, number, tel, url, date,
+  checkbox, select, radio, checkbox-group; the last three need `options` (`[{ "label", "value" }]`). At most 5 forms of
+  20 fields. Show one with `<PortableText value={[{ _type: "emdash-form", _key: "newsletter", formId: "newsletter" }]} />`
+  from `"emdash/ui"` and hide its box while it holds no `<form>` (`.box:not(:has(form)) { display: none; }`): the owner
+  may delete it, and the local preview has no Forms plugin. Its emails need the site's own SMTP; addresses are saved
+  without.
 - No settings in the file. Pages must still work while a collection is empty.
 
 ## 4. What a theme folder may hold
@@ -69,7 +77,7 @@ One theme sits at the repo root. Several sit in `themes/<name>`, one folder each
 - `hyphio-theme.json`, `seed/seed.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles`, `public`. Nothing else is built.
 - Imports: `astro`, `emdash` (also `emdash/ui`, `emdash/page`), `react`, `react-dom`, `astro:*` basics
   (`astro:content`, `astro:assets`, `astro:transitions`, `astro:i18n`, `astro:middleware`, `astro:prefetch`),
-  `tailwindcss` on `multilang` only, and relative files inside the theme's `src/`.
+  `tailwindcss`, and relative files inside the theme's `src/`.
 - Hyphio adds the rest from the base, including `src/i18n.ts`: `currentLang`, `langFromParam`, `localePath`,
   `locales`, `defaultLocale`, `stripLocale`, `languageName`, `intlLocale`.
 - Read only: pages answer GET. No form handlers, no `env`, no `caches`, no storage, no `process.env`.
@@ -118,5 +126,5 @@ several themes, type `themes/<name>`).
 
 ## When the build fails in Hyphio
 
-Hyphio's check is stricter than the script here. Look for: an import outside the list, a missing page for an address
+The script here holds Hyphio's rules, but it does not compile the theme. Look for: an import outside the list, a missing page for an address
 in the table, a layout without the EmDash parts, or an Astro syntax error. Fix, check, commit, push, refresh, apply.

@@ -3,8 +3,9 @@ import { COLUMN, ulid } from "./field-reconcile.mjs";
 export const THEME_SEED = "seed/seed.json";
 export const THEME_DIRS = ["src/components", "src/layouts", "src/pages", "src/styles", "public"];
 export const THEME_SEED_MAX = 60 * 1024;
-const MAX = { collections: 20, fields: 60, relations: 40, menus: 10, items: 40, samples: 12 };
+const MAX = { collections: 20, fields: 60, relations: 40, menus: 10, items: 40, samples: 12, forms: 5, formFields: 20, options: 50 };
 const SLUG = /^[a-z][a-z0-9_]{0,62}$/;
+const isSlug = (v) => typeof v === "string" && SLUG.test(v);
 const RESERVED = new Set(["content", "media", "users", "revisions", "taxonomies", "options", "audit_logs", "reorder", "relations"]);
 const RESERVED_FIELDS = new Set(["id", "slug", "status", "author_id", "primary_byline_id", "created_at", "updated_at", "published_at", "scheduled_at", "deleted_at", "version", "live_revision_id", "draft_revision_id", "terms", "bylines", "byline", "locale", "translation_group"]);
 const KEYS = {
@@ -14,7 +15,11 @@ const KEYS = {
   menu: ["name", "label", "items"],
   item: ["type", "label", "url", "target"],
   sample: ["id", "slug", "status", "data"],
+  form: ["slug", "name", "fields", "submitLabel", "confirmationMessage"],
+  "form field": ["name", "label", "type", "required", "placeholder", "helpText", "options", "width"],
 };
+const CHOICES = ["select", "radio", "checkbox-group"];
+const FORM_TYPES = ["text", "email", "textarea", "number", "tel", "url", "date", "checkbox", ...CHOICES];
 const SUPPORTS = ["drafts", "revisions", "preview", "scheduling", "no-scheduling", "search", "seo"];
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const text = (v, max = 200) => typeof v === "string" && v.trim() !== "" && v.length <= max;
@@ -23,8 +28,8 @@ export function checkThemeSeed(raw, base) {
   const problems = [];
   const say = (m) => problems.push(`${THEME_SEED}: ${m}`);
   if (!isObject(raw)) return { seed: null, problems: [`${THEME_SEED}: must be a JSON object`], missing: [] };
-  const extra = Object.keys(raw).filter((k) => !["$schema", "version", "collections", "relations", "menus", "content"].includes(k));
-  if (extra.length) say(`unknown keys ${extra.join(", ").slice(0, 200)} (a theme brings collections, relations, menus and content only)`);
+  const extra = Object.keys(raw).filter((k) => !["$schema", "version", "collections", "relations", "menus", "content", "forms"].includes(k));
+  if (extra.length) say(`unknown keys ${extra.join(", ").slice(0, 200)} (a theme brings collections, relations, menus, content and forms only)`);
   const list = (v, name, max) => {
     if (v === undefined) return [];
     if (!Array.isArray(v) || !v.every(isObject)) return say(`${name} must be a list of objects`), [];
@@ -45,7 +50,7 @@ export function checkThemeSeed(raw, base) {
   for (const r of relations) {
     const at = `relation ${String(r.slug).slice(0, 63)}`;
     keys(r, "relation", at);
-    if (!SLUG.test(r.slug ?? "")) say(`${at}: slug must be lowercase letters, digits and _`);
+    if (!isSlug(r.slug)) say(`${at}: slug must be lowercase letters, digits and _`);
     else if (ends.has(r.slug)) say(`${at}: named twice`);
     for (const end of ["parentCollection", "childCollection"]) if (!known.has(r[end])) say(`${at}: ${end} is not a collection of the theme or its base`);
     for (const l of ["parentLabel", "childLabel"]) if (!text(r[l])) say(`${at}: ${l} is missing`);
@@ -56,7 +61,7 @@ export function checkThemeSeed(raw, base) {
   for (const c of collections) {
     const at = `collection ${String(c.slug).slice(0, 63)}`;
     keys(c, "collection", at);
-    if (!SLUG.test(c.slug ?? "") || RESERVED.has(c.slug)) say(`${at}: slug not allowed`);
+    if (!isSlug(c.slug) || RESERVED.has(c.slug)) say(`${at}: slug not allowed`);
     if (seen.has(c.slug)) say(`${at}: named twice`);
     seen.add(c.slug);
     const old = inBase.get(c.slug);
@@ -70,11 +75,11 @@ export function checkThemeSeed(raw, base) {
     for (const f of fields) {
       const fat = `${at}, field ${String(f.slug).slice(0, 63)}`;
       keys(f, "field", fat);
-      if (!SLUG.test(f.slug ?? "") || RESERVED_FIELDS.has(f.slug)) say(`${fat}: slug not allowed`);
+      if (!isSlug(f.slug) || RESERVED_FIELDS.has(f.slug)) say(`${fat}: slug not allowed`);
       if (names.has(f.slug)) say(`${fat}: named twice`);
       names.add(f.slug);
       if (!text(f.label)) say(`${fat}: label is missing`);
-      if (!Object.hasOwn(COLUMN, f.type) || f.type === "blocks") say(`${fat}: type must be one of ${Object.keys(COLUMN).filter((t) => t !== "blocks").join(", ")}`);
+      if (typeof f.type !== "string" || !Object.hasOwn(COLUMN, f.type) || f.type === "blocks") say(`${fat}: type must be one of ${Object.keys(COLUMN).filter((t) => t !== "blocks").join(", ")}`);
       if (f.validation !== undefined && !isObject(f.validation)) say(`${fat}: validation must be an object`);
       const was = old?.fields?.find((x) => x.slug === f.slug);
       if (was && was.type !== f.type) say(`${fat}: the base has it as ${was.type}`);
@@ -136,7 +141,36 @@ export function checkThemeSeed(raw, base) {
     for (const [at, id] of wanted) if (!ids.has(id)) say(`${at}: $ref:${id.slice(0, 80)} names no sample`);
     for (const c of collections) if (!inBase.has(c.slug) && !(Array.isArray(content[c.slug]) && content[c.slug].length)) missing.push(`${THEME_SEED}: collection ${String(c.slug).slice(0, 63)}: add sample entries in content.${String(c.slug).slice(0, 63)}`);
   }
-  const seed = { ...(relations.length ? { relations } : {}), ...(collections.length ? { collections } : {}), ...(menus.length ? { menus } : {}), ...(Object.keys(content).length ? { content } : {}) };
+  const forms = list(raw.forms, "forms", MAX.forms);
+  const formSlugs = new Set();
+  for (const f of forms) {
+    const at = `form ${String(f.slug).slice(0, 63)}`;
+    keys(f, "form", at);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(f.slug ?? "") || f.slug.length > 63 || formSlugs.has(f.slug)) say(`${at}: slug must be unique lowercase words joined by hyphens`);
+    formSlugs.add(f.slug);
+    if (!text(f.name)) say(`${at}: name is missing`);
+    if (f.submitLabel !== undefined && !text(f.submitLabel, 80)) say(`${at}: submitLabel must be text of at most 80 characters`);
+    if (f.confirmationMessage !== undefined && !text(f.confirmationMessage, 500)) say(`${at}: confirmationMessage must be text of at most 500 characters`);
+    const fields = list(f.fields, `${at}: fields`, MAX.formFields);
+    if (!fields.length) say(`${at}: add at least one field`);
+    const names = new Set();
+    for (const x of fields) {
+      const on = `${at}, ${String(x.name).slice(0, 63)}`;
+      keys(x, "form field", on);
+      if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,62}$/.test(x.name ?? "") || names.has(x.name)) say(`${on}: name must be unique, and letters, digits, _ or -`);
+      names.add(x.name);
+      if (!text(x.label)) say(`${on}: label is missing`);
+      if (!FORM_TYPES.includes(x.type)) say(`${on}: type must be one of ${FORM_TYPES.join(", ")}`);
+      if (x.required !== undefined && typeof x.required !== "boolean") say(`${on}: required must be true or false`);
+      if (x.width !== undefined && !["full", "half"].includes(x.width)) say(`${on}: width must be full or half`);
+      for (const k of ["placeholder", "helpText"]) if (x[k] !== undefined && !text(x[k], 300)) say(`${on}: ${k} must be text of at most 300 characters`);
+      if (CHOICES.includes(x.type)) {
+        const options = list(x.options, `${on}: options`, MAX.options);
+        if (!options.length || !options.every((o) => text(o.label) && text(o.value) && Object.keys(o).length === 2)) say(`${on}: options must be a list of { label, value }`);
+      } else if (x.options !== undefined) say(`${on}: only ${CHOICES.join(", ")} take options`);
+    }
+  }
+  const seed = { ...(relations.length ? { relations } : {}), ...(collections.length ? { collections } : {}), ...(menus.length ? { menus } : {}), ...(Object.keys(content).length ? { content } : {}), ...(forms.length ? { forms } : {}) };
   if (!problems.length && Buffer.byteLength(JSON.stringify(seed)) > THEME_SEED_MAX) say(`larger than ${THEME_SEED_MAX} bytes`);
   return { seed: problems.length ? null : seed, problems, missing };
 }
@@ -202,6 +236,45 @@ export const lacksSamples = (theme, query) =>
 export function markSampled(theme, query) {
   const v = q(JSON.stringify(Object.keys(theme.content)));
   query(`INSERT INTO options (name, value) VALUES (${q(SAMPLED)}, ${v}) ON CONFLICT(name) DO UPDATE SET value = excluded.value`);
+}
+
+const FORMED = "hyphio:theme-forms";
+export function applyThemeForms(theme, query, now = new Date().toISOString()) {
+  if (!theme.forms?.length) return [];
+  const row = query(`SELECT value FROM options WHERE name = ${q(FORMED)}`)[0];
+  const made = new Set(row ? JSON.parse(row.value) : []);
+  const wanted = theme.forms.filter((f) => !made.has(f.slug));
+  if (!wanted.length) return [];
+  const ours = "plugin_id = 'emdash-forms' AND collection = 'forms'";
+  const have = new Set(query(`SELECT json_extract(data, '$.slug') AS slug FROM _plugin_storage WHERE ${ours}`).map((r) => r.slug));
+  const report = [];
+  for (const f of wanted) {
+    made.add(f.slug);
+    if (have.has(f.slug)) continue;
+    const data = {
+      name: f.name,
+      slug: f.slug,
+      pages: [{ fields: f.fields.map((x) => ({ id: ulid(), ...x, required: x.required ?? false, width: x.width ?? "full" })) }],
+      settings: {
+        confirmationMessage: f.confirmationMessage ?? "Thank you for your submission.",
+        notifyEmails: [],
+        digestEnabled: false,
+        digestHour: 9,
+        retentionDays: 0,
+        spamProtection: "honeypot",
+        submitLabel: f.submitLabel ?? "Submit",
+      },
+      status: "active",
+      submissionCount: 0,
+      lastSubmissionAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    query(`INSERT INTO _plugin_storage (plugin_id, collection, id, data, created_at, updated_at) VALUES ('emdash-forms', 'forms', ${[ulid(), JSON.stringify(data), now, now].map(q).join(", ")})`);
+    report.push(`- Form ${f.slug} of the theme created`);
+  }
+  query(`INSERT INTO options (name, value) VALUES (${q(FORMED)}, ${q(JSON.stringify([...made]))}) ON CONFLICT(name) DO UPDATE SET value = excluded.value`);
+  return report;
 }
 
 export async function createUntilThere(apply, lacks, wait, tries = 8) {

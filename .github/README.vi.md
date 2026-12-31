@@ -65,7 +65,7 @@ tháng, nên chỉ áp khi đã ưng.
 node .agents/skills/hyphio-theme/scripts/check-theme.mjs
 ```
 
-Hyphio còn chạy bước kiểm tra riêng, chặt hơn, khi dựng.
+Khi dựng, Hyphio kiểm tra theme thêm một lần rồi mới biên dịch.
 
 ## Giấy phép
 

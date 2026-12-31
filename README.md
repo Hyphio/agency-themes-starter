@@ -65,7 +65,7 @@ change shows within seconds and uses none of your builds. On Hyphio, a site take
 node .agents/skills/hyphio-theme/scripts/check-theme.mjs
 ```
 
-Hyphio runs its own, stricter check when it builds.
+Hyphio checks the theme again and compiles it when it builds.
 
 ## Licence
 
