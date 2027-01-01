@@ -1,0 +1,6 @@
+{
+	"collections": [
+		{ "slug": "posts", "urlPattern": "/{slug}" },
+		{ "slug": "pages", "urlPattern": "/{slug}" }
+	]
+}

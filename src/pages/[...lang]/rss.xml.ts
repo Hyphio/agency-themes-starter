@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ url, params }) => {
 		language: intlLocale(lang),
 		items: entries.map((p) => ({
 			title: String(p.data.title ?? p.id),
-			link: new URL(localePath(lang, `/posts/${p.data.slug ?? p.id}`), url.origin).href,
+			link: new URL(localePath(lang, `/${p.data.slug ?? p.id}`), url.origin).href,
 			date: p.data.publishedAt,
 			description: String(p.data.excerpt ?? ""),
 		})),

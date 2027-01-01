@@ -40,6 +40,7 @@ newer). Use it for every change: a site takes 3 theme changes a day and an accou
 - Only `hyphio-theme.json`, `seed/seed.json`, `src/components`, `src/layouts`, `src/pages`, `src/styles` and `public` are built.
 - Imports: `astro`, `emdash`, `react`, `react-dom`, `tailwindcss`, `astro:*` basics, and relative files inside `src/`.
   No other npm package, no `package.json`, no build step: Hyphio supplies them.
+- Posts and pages live at `/<slug>`, never under `/posts/` or `/pages/`: `"urlPattern": "/{slug}"` for both in `seed/seed.json`, served by `src/pages/[...lang]/[slug].astro`; `/posts` is the list. A site that moves to Hyphio keeps the addresses it had.
 - Pages only read. No form handlers, no POST, no `env`, `process.env`, `caches` or storage.
 - No names starting with `hyphio`, no hidden files in `src/` or `public/`.
 

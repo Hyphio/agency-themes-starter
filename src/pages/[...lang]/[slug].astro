@@ -1,0 +1,31 @@
+---
+// A page or a post, at /<slug>: the standard address on Hyphio. seed/seed.json says the same ("urlPattern": "/{slug}").
+import { decodeSlug, getEmDashEntry } from "emdash";
+import HomeView from "../../components/HomeView.astro";
+import PageView from "../../components/PageView.astro";
+import PostView from "../../components/PostView.astro";
+import { defaultLocale, langFromParam, locales } from "../../i18n";
+
+const slug = decodeSlug(Astro.params.slug);
+// A bare "/vi" reaches this route too: it is that language's home.
+const home = !Astro.params.lang && slug && slug !== defaultLocale() && locales().includes(slug) ? slug : null;
+const lang = home ?? langFromParam(Astro.params.lang);
+if (!lang || !slug) return Astro.rewrite("/404");
+
+const [pages, posts] = home
+	? [null, null]
+	: await Promise.all([getEmDashEntry("pages", slug, { locale: lang }), getEmDashEntry("posts", slug, { locale: lang })]);
+if (pages?.error || posts?.error) throw pages?.error ?? posts?.error;
+if (Astro.cache?.enabled) {
+	if (pages) Astro.cache.set(pages.cacheHint);
+	if (posts) Astro.cache.set(posts.cacheHint);
+}
+// The entry written in this language wins over one shown in its main language; then the page over the post.
+const page = pages?.entry && !(pages.fallbackLocale && posts?.entry && !posts.fallbackLocale) ? pages.entry : null;
+const post = page ? null : posts?.entry;
+if (!home && !page && !post) return Astro.rewrite("/404");
+---
+
+{home && <HomeView lang={home} />}
+{page && <PageView page={page} lang={lang} />}
+{post && <PostView post={post} lang={lang} />}

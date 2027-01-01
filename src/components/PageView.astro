@@ -1,0 +1,25 @@
+---
+import type { ContentEntry, InferCollectionData } from "emdash";
+import { getSeoMeta, getSiteSettings, getTranslations } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+import { localePath } from "../i18n";
+
+interface Props {
+	page: ContentEntry<InferCollectionData<"pages">>;
+	lang: string;
+}
+const { page, lang } = Astro.props;
+const [settings, { translations }] = await Promise.all([getSiteSettings(), getTranslations("pages", page.data.id)]);
+const alternates = Object.fromEntries(
+	translations.filter((t) => t.status === "published" && t.slug).map((t) => [t.locale, localePath(t.locale, `/${t.slug}`)]),
+);
+const seo = getSeoMeta(page, { siteTitle: settings.title ?? "", siteUrl: Astro.url.origin, path: Astro.url.pathname.replace(/\/$/, "") });
+---
+
+<Base title={seo.title} description={seo.description} image={seo.ogImage} alternates={alternates}>
+	<article>
+		<h1>{page.data.title}</h1>
+		<div class="content"><PortableText value={page.data.content} /></div>
+	</article>
+</Base>

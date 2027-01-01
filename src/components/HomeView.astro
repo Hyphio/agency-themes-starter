@@ -1,0 +1,27 @@
+---
+// Home: the latest posts. [...lang] is empty for the site's main language and "vi", "fr"... for the others.
+import { getEmDashCollection, getSiteSettings } from "emdash";
+import Base from "../layouts/Base.astro";
+import PostList from "./PostList.astro";
+import { words } from "./strings";
+import { localePath } from "../i18n";
+
+interface Props {
+	lang: string;
+}
+const { lang } = Astro.props;
+
+const [{ entries: posts, cacheHint, error }, settings] = await Promise.all([
+	getEmDashCollection("posts", { locale: lang, orderBy: { published_at: "desc" }, limit: 6 }),
+	getSiteSettings(),
+]);
+// A failed read must not show, and be cached as, an empty site.
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base title={settings.title ?? "Home"} description={settings.tagline} everyLanguage>
+	<h1>{settings.title}</h1>
+	<PostList posts={posts} />
+	{posts.length > 0 && <p><a class="button" href={localePath(lang, "/posts")}>{words(lang).allPosts}</a></p>}
+</Base>

@@ -17,7 +17,7 @@ const lang = currentLang(Astro);
 		<ul class="grid gap-8">
 			{posts.map((p, i) => (
 				<PostCard
-					href={localePath(lang, `/posts/${p.data.slug ?? p.id}`)}
+					href={localePath(lang, `/${p.data.slug ?? p.id}`)}
 					title={String(p.data.title ?? p.id)}
 					excerpt={p.data.excerpt ? String(p.data.excerpt) : undefined}
 					image={p.data.featured_image}
