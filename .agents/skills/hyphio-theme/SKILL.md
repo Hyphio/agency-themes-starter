@@ -26,6 +26,11 @@ Anything else a page shows needs its own content type: section 3.
 This starter is a `multilang` theme (a blog in one or several languages) styled with Tailwind CSS v4. Tailwind works
 on every base. Moving to another base changes the content and addresses the pages serve, so ask the user first.
 
+**Addresses: posts and pages live at `/<slug>`, never under `/posts/` or `/pages/`.** The table shows the base's old
+patterns, so the theme declares `"urlPattern": "/{slug}"` for `posts` and `pages` in `seed/seed.json` and serves both in
+`src/pages/[...lang]/[slug].astro`, as this starter does; `/posts` is only the list. One exception: a site that moves to
+Hyphio keeps the addresses it had.
+
 ## 3. Bring the content types too
 
 A theme is the look plus its content types. For each page, ask where its content comes from. If the base has no
